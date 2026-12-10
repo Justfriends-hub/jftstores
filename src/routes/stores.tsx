@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { PageShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { STORE_CATEGORIES } from "@/lib/constants";
+import { STORE_CATEGORIES, categoryMatchTerms } from "@/lib/constants";
 import { sanitizeSearchTerm } from "@/lib/search";
 import { getSeoOrigin } from "@/lib/seo";
 
@@ -47,9 +47,23 @@ function StoresPage() {
         .eq("status", "approved")
         .order("is_featured", { ascending: false })
         .order("created_at", { ascending: false });
-      if (category) query = query.eq("category", category);
+      if (category) {
+          const terms = categoryMatchTerms(category);
+        query = query.or(terms.map((t) => `category.ilike.%${t}%`.join(",")));
+      }
       const term = q ? sanitizeSearchTerm(q) : "";
-      if (term) query = query.or(`business_name.ilike.%${term}%,description.ilike.%${term}%`);
+      if (term) {
+          // Also match shops by product name: a search for a product should
+        // surface the shop that sells it.
+        const { data: productMatches } = await supabase
+          .from("products")
+        .select("seller_id")
+        .ilike("name", `%${term}%`);
+      const productSellerIds = [...new Set((productMatches ?? []).map((p) => p.seller_id))];
+        const orParts = [`business_name.ilike.%${term}%`, `description.ilike.%${term}%`];
+        if (productSellerIds.length > 0) orParts.push(`id.in.(${productSellerIds.join(",")})`);
+        query = query.or(orParts.join(","));
+            }
       const { data, error } = await query;
       if (error) throw error;
       return data ?? [];
