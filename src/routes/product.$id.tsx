@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ShoppingBag, MessageCircle, Store, ShieldCheck, Truck, RotateCcw, Star } from "lucide-react";
 import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ type Product = {
 };
 
 type Seller = {
-  id: string; slug: string; business_name: string; description: string | null; logo_url: string | null; whatsapp_number: string | null; category: string | null;
+  id: string; slug: string; business_name: string; description: string | null; logo_url: string | null; category: string | null;
 };
 
 export const Route = createFileRoute("/product/$id")({
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/product/$id")({
     if (error) throw error;
     if (!product) throw notFound();
     // must be from approved seller, else 404 (don't index pending sellers)
-    const { data: seller } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, whatsapp_number, category, status").eq("id", product.seller_id).maybeSingle();
+    const { data: seller } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, category, status").eq("id", product.seller_id).maybeSingle();
     if (!seller || (seller as any).status !== "approved") throw notFound();
 
     // related products (same category or same seller)
@@ -129,7 +130,20 @@ function ProductPage() {
   const [locArea, setLocArea] = useState("LEKKI-AJAH (SANGOTEDO)");
   const [wish, setWish] = useState(false);
   const origin = typeof window !== "undefined" ? window.location.origin : "https://jftstores.shop";
-  const whatsapp = seller.whatsapp_number;
+    // WhatsApp numbers are not readable by anonymous visitors (anti-scraping);
+  // fetch them only for signed-in users.
+  const { data: whatsapp } = useQuery({
+    queryKey: ["seller-contact", seller.id, user?.id ?? null],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+      .from("sellers")
+      .select("whatsapp_number")
+      .eq("id", seller.id)
+      .maybeSingle();
+  return data?.whatsapp_number ?? null;
+    },
+  });
   const inCart = items.find((i) => i.productId === product.id);
 
   // JUMIA-style pricing: mock strikethrough + flash timer
