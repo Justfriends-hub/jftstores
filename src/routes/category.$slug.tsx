@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { STORE_CATEGORIES } from "@/lib/constants";
+import { STORE_CATEGORIES, categoryMatchTerms } from "@/lib/constants";
 
 const SLUG_MAP: Record<string, string> = {
   "fashion-apparel": "Fashion & Apparel",
@@ -13,6 +13,9 @@ const SLUG_MAP: Record<string, string> = {
   "jewelry": "Jewelry",
   "kids-baby": "Kids & Baby",
   "wellness": "Wellness",
+  "electronics": "Electronics",
+  "other": "Other",
+  "tech": "Tech",
 };
 
 export const Route = createFileRoute("/category/$slug")({
@@ -77,7 +80,7 @@ function CategoryPage() {
   const { data: stores, isLoading } = useQuery({
     queryKey: ["category", category],
     queryFn: async () => {
-      const { data, error } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, banner_url, category").eq("status", "approved").eq("category", category).order("is_featured", { ascending: false });
+      const { data, error } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, banner_url, category").eq("status", "approved")..or(categoryMatchTerms(category).map((t) => `category.ilike.%${t}%`.join(",")))order("is_featured", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
