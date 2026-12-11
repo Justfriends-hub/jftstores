@@ -49,7 +49,7 @@ function StoresPage() {
         .order("created_at", { ascending: false });
       if (category) {
           const terms = categoryMatchTerms(category);
-        query = query.or(terms.map((t) => `category.ilike.%${t}%`.join(",")));
+        query = query.or(terms.map((t) => `category.ilike.%${t}%`).join(","));
       }
       const term = q ? sanitizeSearchTerm(q) : "";
       if (term) {
