@@ -80,7 +80,7 @@ function CategoryPage() {
   const { data: stores, isLoading } = useQuery({
     queryKey: ["category", category],
     queryFn: async () => {
-      const { data, error } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, banner_url, category").eq("status", "approved")..or(categoryMatchTerms(category).map((t) => `category.ilike.%${t}%`.join(",")))order("is_featured", { ascending: false });
+      const { data, error } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, banner_url, category").eq("status", "approved").or(categoryMatchTerms(category).map((t) => `category.ilike.%${t}%`).join(",")).order("is_featured", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
