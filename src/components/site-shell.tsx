@@ -259,7 +259,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="ankara-pattern mt-20 text-white">
+    <footer className="ankara-pattern mt-8 text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div>
           <JftLogo light />
