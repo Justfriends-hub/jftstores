@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/site-shell";
@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { getSeoOrigin } from "@/lib/seo";
 import { SellerOnboarding } from "@/components/onboarding/seller-onboarding";
+import { Store, MessageCircle, ShoppingBag, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/sell")({
   head: () => {
@@ -129,19 +130,29 @@ function SellPage() {
     return (
       <PageShell>
         <SellerOnboarding />
-        <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-          <h1 className="font-serif text-3xl">{seller.business_name}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Your storefront is <span className="font-medium text-foreground">{seller.status}</span>.</p>
+        <section className="mx-auto max-w-2xl px-4 py-5 pb-14 sm:px-6 sm:py-8">
+          <header className="ankara-pattern overflow-hidden rounded-[2rem] p-5 text-white shadow-md sm:p-6">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+            </span>
+            <h1 className="mt-2.5 truncate font-serif text-3xl leading-tight sm:text-4xl">{seller.business_name}</h1>
+            <div className="mt-3">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-[var(--brand-green-deep)] shadow-sm">
+                <span className={`h-2 w-2 rounded-full ${seller.status === "approved" ? "bg-green-500" : "bg-[var(--brand-orange)]"}`} />
+                Status: <span className="capitalize">{seller.status}</span>
+              </span>
+            </div>
+          </header>
           {seller.status === "pending" && (
-            <p className="mt-4 rounded-lg border border-border bg-muted/40 p-4 text-sm">
+            <p className="mt-4 rounded-3xl border border-border bg-card p-4 text-sm shadow-sm">
               An admin will review and approve your shop shortly. You can already start adding products from your dashboard.
             </p>
           )}
-          <div className="mt-6 flex gap-3">
-            <Button asChild className="rounded-full">
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild className="h-11 rounded-full bg-[var(--brand-orange)] px-5 font-semibold text-white shadow-md shadow-orange-950/30 hover:bg-[oklch(0.62_0.19_45)]">
               <Link to="/dashboard">Go to my dashboard</Link>
             </Button>
-            <Button asChild variant="outline" className="rounded-full">
+            <Button asChild variant="outline" className="h-11 rounded-full border-[var(--brand-green)] px-5 font-semibold text-[var(--brand-green-deep)] hover:bg-[oklch(0.95_0.03_150)]">
               <Link to="/store/$slug" params={{ slug: seller.slug }}>View my storefront</Link>
             </Button>
           </div>
@@ -153,40 +164,53 @@ function SellPage() {
   return (
     <PageShell>
       <SellerOnboarding />
-      <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-        <h1 className="font-serif text-3xl">Open your free shop</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Tell us about your business. You can refine everything later from your dashboard.
-        </p>
+      <section className="mx-auto max-w-2xl px-4 py-4 pb-14 sm:px-6 sm:py-8">
+        <header className="ankara-pattern overflow-hidden rounded-[2rem] px-5 py-4 text-white shadow-md">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+          </span>
+          <h1 className="mt-2 font-serif text-[26px] leading-tight sm:text-4xl">
+            Open your <em className="text-[var(--brand-orange)]">free shop</em>
+          </h1>
+          <p className="mt-1.5 text-sm text-white/85">
+            Tell us about your business. You can refine everything later from your dashboard.
+          </p>
+        </header>
 
-        <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form onSubmit={onSubmit} className="mt-3.5 space-y-3 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
           <div>
             <Label htmlFor="bn">Business name</Label>
-            <Input id="bn" required value={businessName} onChange={(e) => { setBusinessName(e.target.value); if (!slug) setSlug(slugify(e.target.value)); }} />
+            <Input id="bn" required value={businessName} onChange={(e) => { setBusinessName(e.target.value); if (!slug) setSlug(slugify(e.target.value)); }} placeholder="Your business name" className="mt-1 h-11 rounded-full px-4" />
           </div>
           <div>
             <Label htmlFor="sl">Storefront URL</Label>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">/store/</span>
+            <div className="mt-1 flex h-11 items-center gap-1 rounded-full border border-input bg-background pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-[var(--brand-green)]/40">
+              <span className="shrink-0 text-sm font-medium text-muted-foreground">jftstores.shop/store/</span>
               <Input id="sl" required value={slug} onChange={(e) => {
                 const v = slugify(e.target.value);
                 if (v.includes("http") || v.includes("wa-me")) return; // block WhatsApp URLs
                 setSlug(v);
-              }} placeholder="e.g. skrii-treads" />
+              }} placeholder="your-shop-name" className="h-10 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0" />
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">3â€“60 chars, letters/numbers/hyphens only. Derived from business name if left empty. This is your permanent SEO URL.</p>
+            <p className="mt-1.5 text-[11px] text-muted-foreground">3–60 characters, letters, numbers and hyphens only. This is your permanent shop link.</p>
           </div>
           <div>
             <Label htmlFor="desc">Short description</Label>
-            <Textarea id="desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Textarea id="desc" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What do you sell?" className="mt-1 rounded-3xl px-4 py-2.5" />
           </div>
           <div>
             <Label htmlFor="wa">WhatsApp number (optional)</Label>
-            <Input id="wa" placeholder="+30 …" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+            <Input id="wa" placeholder="+234 …" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="mt-1 h-11 rounded-full px-4" />
           </div>
-          <Button type="submit" disabled={submitting} className="w-full rounded-full">
+          <Button type="submit" disabled={submitting} className="h-11 w-full rounded-full bg-[var(--brand-green)] font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)]">
             {submitting ? "Submitting…" : "Open my free shop"}
+            {!submitting && <ArrowRight className="ml-1.5 h-4 w-4" />}
           </Button>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1 text-[11px] font-medium text-[var(--brand-green-deep)]">
+            <span className="inline-flex items-center gap-1"><Store className="h-3.5 w-3.5 text-[var(--brand-orange)]" /> Free to open</span>
+            <span className="inline-flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5 text-[var(--brand-orange)]" /> WhatsApp built in</span>
+            <span className="inline-flex items-center gap-1"><ShoppingBag className="h-3.5 w-3.5 text-[var(--brand-orange)]" /> One cart checkout</span>
+          </div>
         </form>
       </section>
     </PageShell>
