@@ -85,7 +85,18 @@ export function NotificationBell() {
 
   }, [user, load]);
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <Link
+        to="/login"
+        aria-label="Notifications"
+        className="relative inline-flex h-8 w-8 items-center justify-center rounded-full bg-card shadow-sm ring-1 ring-border transition hover:bg-muted sm:h-10 sm:w-10"
+      >
+        <Bell className="h-5 w-5" />
+        <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[var(--brand-orange)] ring-2 ring-card" />
+      </Link>
+    );
+  }
 
   const unread = items.filter((i) => !i.is_read).length;
 
@@ -107,7 +118,7 @@ export function NotificationBell() {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <button
-          className="relative inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted"
+          className="relative inline-flex h-8 w-8 items-center justify-center rounded-full bg-card shadow-sm ring-1 ring-border transition hover:bg-muted sm:h-10 sm:w-10"
           aria-label="Notifications"
         >
           <Bell className="h-5 w-5" />

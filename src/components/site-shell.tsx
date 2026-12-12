@@ -2,6 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { NotificationBell } from "@/components/notification-bell";
 import {
   ShoppingBag,
+  ShoppingCart,
   Search,
   User,
   LogOut,
@@ -9,6 +10,10 @@ import {
   MessageSquare,
   Home,
   LayoutGrid,
+  MapPin,
+  ChevronDown,
+  SlidersHorizontal,
+  Mic,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
@@ -31,7 +36,7 @@ export function JftLogo({ light = false }: { light?: boolean }) {
     <span className="relative inline-flex flex-col leading-none select-none">
       <svg
         viewBox="0 0 40 14"
-        className="absolute -top-2.5 left-0.5 h-3 w-8"
+        className="absolute -top-2.5 left-1 h-3.5 w-12"
         aria-hidden="true"
       >
         <path
@@ -46,38 +51,86 @@ export function JftLogo({ light = false }: { light?: boolean }) {
           strokeLinecap="round"
         />
       </svg>
-      <span className="text-[27px] font-black italic tracking-tight">
+      <span className="text-[24px] font-black italic leading-[0.95] tracking-tight sm:text-[34px]">
         <span className={light ? "text-white" : "text-[var(--brand-green)]"}>J</span>
         <span className="text-[var(--brand-orange)]">FT</span>
       </span>
       <span
-        className={`mt-0.5 text-[9px] font-bold tracking-[0.44em] ${
+        className={`mt-0.5 text-[9px] font-bold tracking-[0.42em] ${
           light ? "text-white/85" : "text-[var(--brand-green)]"
         }`}
       >
         STORES
       </span>
+      <svg viewBox="0 0 64 6" className="mt-0.5 h-1.5 w-16 self-end" aria-hidden="true">
+        <path d="M2 5 Q32 -2 62 3" fill="none" stroke="var(--brand-orange)" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
     </span>
   );
 }
 
 function SearchPill({ className = "" }: { className?: string }) {
   const [q, setQ] = useState("");
+
+  const voiceSearch = () => {
+    const w = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        onresult: (e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        onresult: (e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void;
+        start: () => void;
+      };
+    };
+    const Rec = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Rec) {
+      document.querySelector<HTMLInputElement>('input[name="q"]')?.focus();
+      return;
+    }
+    const rec = new Rec();
+    rec.lang = "en-NG";
+    rec.onresult = (e) => {
+      const text = e.results[0][0].transcript;
+      window.location.href = `/stores?q=${encodeURIComponent(text)}`;
+    };
+    rec.start();
+  };
+
   return (
-    <form
-      action="/stores"
-      method="get"
-      className={`flex items-center rounded-full border border-border bg-card pl-4 pr-1.5 shadow-sm focus-within:ring-2 focus-within:ring-[var(--brand-green)]/40 ${className}`}
-    >
-      <Search className="h-4.5 w-4.5 shrink-0 text-[var(--brand-green)]" />
-      <input
-        name="q"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Search stores, products & more…"
-        className="h-10 w-full bg-transparent px-2.5 text-sm placeholder:text-muted-foreground focus:outline-none"
-      />
-    </form>
+    <div className={`flex items-center gap-2 ${className}`}>
+      <form
+        action="/stores"
+        method="get"
+        className="flex flex-1 items-center rounded-full border border-border bg-card pl-4 pr-1.5 shadow-sm focus-within:ring-2 focus-within:ring-[var(--brand-green)]/40"
+      >
+        <Search className="h-4.5 w-4.5 shrink-0 text-[var(--brand-green)]" />
+        <input
+          name="q"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search stores, products & more..."
+          className="h-8 w-full bg-transparent px-2.5 text-[13px] placeholder:text-muted-foreground focus:outline-none sm:h-11 sm:text-sm"
+        />
+        <Link
+          to="/stores"
+          aria-label="Browse categories"
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] border border-[var(--brand-green)]/40 text-[var(--brand-orange)] transition hover:bg-[oklch(0.95_0.03_150)]"
+        >
+          <SlidersHorizontal className="h-4.5 w-4.5" />
+        </Link>
+      </form>
+      <button
+        type="button"
+        onClick={voiceSearch}
+        aria-label="Voice search"
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--brand-green)] text-white shadow-md shadow-green-900/20 transition hover:bg-[var(--brand-green-deep)] sm:h-11 sm:w-11"
+      >
+        <Mic className="h-5 w-5" />
+      </button>
+    </div>
   );
 }
 
@@ -88,23 +141,33 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 pt-3 pb-2 sm:gap-6 sm:px-6 md:py-3">
-        <Link to="/" className="shrink-0 pt-1" aria-label="JFT Stores home">
+      <span aria-hidden="true" className="absolute right-0 top-0 h-full w-[5px] opacity-80" style={{ background: "repeating-linear-gradient(45deg,#f97316 0 6px,#0b5a2a 6px 12px,#e8a33d 12px 18px,#fdf3e3 18px 24px)" }} />
+      <div className="mx-auto flex max-w-7xl items-start gap-1.5 px-3.5 pt-2 pb-0 sm:gap-6 sm:px-6 md:items-center md:py-3">
+        <Link to="/" className="w-[122px] shrink-0 pt-1.5" aria-label="JFT Stores home">
           <JftLogo />
+          <span className="mt-1 block whitespace-nowrap font-serif text-[8.8px] italic leading-snug text-foreground/70 sm:mt-1 sm:max-w-none sm:text-[11px]">
+            Many stores, one cart. Shop small.{" "}
+            <span className="text-[var(--brand-orange)]">Live warm.</span>
+          </span>
         </Link>
 
         <SearchPill className="mx-auto hidden w-full max-w-xl flex-1 md:flex" />
 
-        <nav className="ml-auto hidden items-center gap-1 lg:flex">
-          <Button asChild variant="ghost" size="sm" className="font-medium">
-            <Link to="/stores">Browse stores</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm" className="font-medium">
-            <Link to="/sell">Sell on JFT</Link>
-          </Button>
-        </nav>
+        <div className="ml-auto flex items-center gap-1.5 pt-1 sm:gap-2 md:ml-0">
+          <Link
+            to="/stores"
+            className="mr-0.5 flex items-center gap-1 sm:mr-1 sm:gap-1.5"
+            aria-label="Deliver to Lagos, NG"
+          >
+            <MapPin className="h-5 w-5 text-[var(--brand-green)]" />
+            <span className="leading-tight">
+              <span className="block text-[10px] text-muted-foreground">Deliver to</span>
+              <span className="flex items-center gap-0.5 whitespace-nowrap text-[12px] font-bold">
+                Lagos, NG <ChevronDown className="h-3.5 w-3.5" />
+              </span>
+            </span>
+          </Link>
 
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
           {user && (
             <Link
               to="/messages"
@@ -124,10 +187,10 @@ export function SiteHeader() {
 
           <Link
             to="/cart"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted"
+            className="relative inline-flex h-8 w-8 items-center justify-center rounded-full bg-card shadow-sm ring-1 ring-border transition hover:bg-muted sm:h-10 sm:w-10"
             aria-label="Cart"
           >
-            <ShoppingBag className="h-5 w-5" />
+            <ShoppingCart className="h-5 w-5" />
             {count > 0 && (
               <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--brand-orange)] px-1 text-[10px] font-bold text-white">
                 {count}
@@ -138,9 +201,12 @@ export function SiteHeader() {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full" aria-label="Account">
-                  <User className="h-5 w-5" />
-                </Button>
+                <button
+                  className="grid h-8 w-8 place-items-center overflow-hidden rounded-full ring-2 ring-[var(--brand-orange)]/50 sm:h-10 sm:w-10"
+                  aria-label="Account"
+                >
+                  <img src="/avatar.jpg" alt="" className="h-full w-full object-cover" />
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <div className="px-2 py-1.5 text-xs text-muted-foreground">{user.email}</div>
@@ -172,19 +238,19 @@ export function SiteHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button
-              asChild
-              size="sm"
-              className="ml-1 hidden rounded-full bg-[var(--brand-green)] px-4 font-semibold text-white hover:bg-[var(--brand-green-deep)] sm:inline-flex"
+            <Link
+              to="/login"
+              aria-label="Sign in"
+              className="grid h-8 w-8 place-items-center overflow-hidden rounded-full ring-2 ring-[var(--brand-orange)]/50 sm:h-10 sm:w-10"
             >
-              <Link to="/login">Sign in</Link>
-            </Button>
+              <img src="/avatar.jpg" alt="" className="h-full w-full object-cover" />
+            </Link>
           )}
         </div>
       </div>
 
       {/* Mobile search row */}
-      <div className="px-4 pb-3 md:hidden">
+      <div className="px-3.5 pb-1 pt-0.5 md:hidden">
         <SearchPill className="w-full" />
       </div>
     </header>
@@ -266,7 +332,7 @@ export function MobileBottomNav() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <div className="relative mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-2 pb-1.5">
+      <div className="relative mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5 pb-1">
         <Link to="/" className={item(pathname === "/")}>
           <Home className="h-5 w-5" />
           Home
@@ -276,8 +342,8 @@ export function MobileBottomNav() {
           Categories
         </Link>
         <Link to="/cart" className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-muted-foreground" aria-label="Cart">
-          <span className="relative -mt-7 grid h-14 w-14 place-items-center rounded-full bg-[var(--brand-orange)] text-white shadow-lg shadow-orange-500/30 ring-4 ring-background">
-            <ShoppingBag className="h-6 w-6" />
+          <span className="relative -mt-5 grid h-11 w-11 place-items-center rounded-full bg-[var(--brand-orange)] text-white shadow-lg shadow-orange-500/30 ring-4 ring-background">
+            <ShoppingCart className="h-6 w-6" />
             {count > 0 && (
               <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--brand-green)] px-1 text-[10px] font-bold text-white">
                 {count}
