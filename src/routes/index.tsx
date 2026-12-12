@@ -265,9 +265,9 @@ function HomePage() {
       <ShopperOnboarding />
 
       {/* Trust row */}
-      <div className="mx-auto flex max-w-7xl items-center justify-center gap-3 px-4 pt-0.5 text-[10.5px] font-medium text-muted-foreground sm:gap-10 sm:px-6 sm:pt-3 sm:text-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-3 px-4 pt-0.5 text-[10px] font-medium whitespace-nowrap text-muted-foreground sm:gap-10 sm:px-6 sm:pt-3 sm:text-sm">
         <span className="inline-flex items-center gap-1.5">
-          <Truck className="h-3.5 w-3.5 text-[var(--brand-green)] sm:h-4 sm:w-4" /> Fast delivery
+          <Truck className="h-3.5 w-3.5 text-[var(--brand-green)] sm:h-4 sm:w-4" /> Delivery in Port Harcourt
         </span>
         <span aria-hidden="true" className="h-3.5 w-px bg-border" />
         <span className="inline-flex items-center gap-1.5">
@@ -367,7 +367,7 @@ function HomePage() {
                 >
                   {c.icon}
                 </span>
-                <span className="whitespace-nowrap text-[10.5px] font-medium leading-tight text-foreground/85 sm:text-xs">
+                <span className="whitespace-nowrap text-[10px] font-medium whitespace-nowrap leading-tight text-foreground/85 sm:text-xs">
                   {c.label}
                 </span>
               </Link>

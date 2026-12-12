@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -36,6 +36,17 @@ function CheckoutPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("jfts.delivery.v1");
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved.address) setAddress(saved.address);
+      }
+    } catch { /* noop */ }
+  }, []);
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
@@ -60,6 +71,13 @@ function CheckoutPage() {
       toast.error("Please fill in your name, email and phone number");
       return;
     }
+    if (!address.trim()) {
+      toast.error("Please add your delivery address in Port Harcourt");
+      return;
+    }
+    try {
+      localStorage.setItem("jfts.delivery.v1", JSON.stringify({ address: address.trim() }));
+    } catch { /* noop */ }
     if (count === 0) return;
     setPaying(true);
     try {
@@ -92,6 +110,9 @@ function CheckoutPage() {
                   customerName: name.trim(),
                   customerEmail: email.trim(),
                   customerPhone: phone.trim(),
+                  deliveryAddress: address.trim(),
+                  deliveryLat: null,
+                  deliveryLng: null,
                   items: items.map((i) => ({
                     productId: i.productId,
                     sellerId: i.sellerId,
@@ -214,6 +235,10 @@ function CheckoutPage() {
               <div>
                 <Label htmlFor="phone">Phone number</Label>
                 <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234 800 000 0000" autoComplete="tel" className="mt-1.5 h-12 rounded-full px-4" />
+              </div>
+              <div>
+                <Label htmlFor="address">Delivery address (Port Harcourt)</Label>
+                <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House, street, area — e.g. 12 Aba Road, Rumuola" autoComplete="street-address" className="mt-1.5 h-12 rounded-full px-4" />
               </div>
             </div>
 

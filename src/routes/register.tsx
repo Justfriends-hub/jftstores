@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Eye, EyeOff, Store } from "lucide-react";
@@ -160,7 +160,7 @@ function RegisterPage() {
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">At least 8 characters.</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">At least 8 characters — avoid common or leaked passwords.</p>
           </div>
           <Button type="submit" disabled={loading} className="h-12 w-full rounded-full bg-[var(--brand-green)] font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)]">
             {loading ? "Creating…" : "Create account"}
