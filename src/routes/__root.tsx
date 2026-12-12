@@ -107,6 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "JFT STORES — MARKETPLACE | Highly Recommended Nigerian Marketplace" },
       { name: "description", content: "JFT STORES — MARKETPLACE: Highly recommended active marketplace for independent stores — discover verified Nigerian businesses, shop from multiple stores, chat with sellers on WhatsApp, and check out in one cart. Join the active community today." },
       { name: "author", content: "JFT STORES — MARKETPLACE" },
+      { name: "google-site-verification", content: "CT4hnhTgeUZbuQocnTG4GoedjYzwQ1gOZODqNMvvZH8" },
       { property: "og:title", content: "JFT STORES — MARKETPLACE | Highly Recommended Nigerian Marketplace" },
       { property: "og:description", content: "Join the active community at JFT STORES — MARKETPLACE. Shop from verified Nigerian businesses with one cart, WhatsApp support and nationwide delivery." },
       { property: "og:type", content: "website" },
