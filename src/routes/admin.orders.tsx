@@ -85,7 +85,7 @@ function OrdersPage() {
                     <TableCell className="text-xs">{new Date(o.created_at).toLocaleString()}</TableCell>
                     <TableCell>{o.customer_name || o.customer_email}<div className="text-xs text-muted-foreground">{o.customer_email}</div></TableCell>
                     <TableCell><Badge variant="secondary">{o.status}</Badge></TableCell>
-                    <TableCell className="text-right">€{Number(o.total_amount).toFixed(2)}</TableCell>
+                    <TableCell className="text-right">₦{Number(o.total_amount).toFixed(2)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

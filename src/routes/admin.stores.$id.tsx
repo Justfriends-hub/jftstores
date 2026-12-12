@@ -87,7 +87,7 @@ function StoreDetailPage() {
           { l: "Unique visitors", v: uniqueVisitors },
           { l: "Total visits", v: visits.length },
           { l: "Cross-store outflow", v: crossStoreCount },
-          { l: "Revenue", v: `€${totalRevenue.toFixed(2)}` },
+          { l: "Revenue", v: `₦${totalRevenue.toFixed(2)}` },
         ].map((s) => (
           <Card key={s.l}>
             <CardHeader className="pb-2"><CardTitle className="text-xs text-muted-foreground">{s.l}</CardTitle></CardHeader>
@@ -115,7 +115,7 @@ function StoreDetailPage() {
             {topProduct ? (
               <div className="text-sm">
                 <div className="font-medium">{topProduct.name}</div>
-                <div className="text-muted-foreground">Sold {topProduct.sold} units · €{Number(topProduct.price).toFixed(2)} each</div>
+                <div className="text-muted-foreground">Sold {topProduct.sold} units · ₦{Number(topProduct.price).toFixed(2)} each</div>
               </div>
             ) : <p className="text-sm text-muted-foreground">No sales yet.</p>}
           </CardContent>
@@ -129,7 +129,7 @@ function StoreDetailPage() {
             {products.map((p) => (
               <li key={p.id} className="flex items-center justify-between py-2">
                 <span><span className="font-medium">{p.name}</span> <span className="text-muted-foreground text-xs">stock {p.stock} · {p.is_active ? "active" : "hidden"}</span></span>
-                <span className="text-muted-foreground">€{Number(p.price).toFixed(2)} · sold {salesByProduct.get(p.id) ?? 0}</span>
+                <span className="text-muted-foreground">₦{Number(p.price).toFixed(2)} · sold {salesByProduct.get(p.id) ?? 0}</span>
               </li>
             ))}
           </ul>
@@ -144,7 +144,7 @@ function StoreDetailPage() {
               {items.slice(0, 30).map((it) => (
                 <li key={it.id} className="flex items-center justify-between py-2">
                   <span>{it.product_name} × {it.quantity}</span>
-                  <span className="text-muted-foreground">€{(Number(it.price_at_purchase) * it.quantity).toFixed(2)} · {it.fulfilled ? "fulfilled" : "pending"}</span>
+                  <span className="text-muted-foreground">₦{(Number(it.price_at_purchase) * it.quantity).toFixed(2)} · {it.fulfilled ? "fulfilled" : "pending"}</span>
                 </li>
               ))}
             </ul>

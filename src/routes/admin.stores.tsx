@@ -138,7 +138,7 @@ function StoresPage() {
                     <TableCell className="text-right">{s.product_count}</TableCell>
                     <TableCell className="text-right">{s.visits}</TableCell>
                     <TableCell className="text-right">{s.total_orders}</TableCell>
-                    <TableCell className="text-right">€{Number(s.total_revenue).toFixed(2)}</TableCell>
+                    <TableCell className="text-right">₦{Number(s.total_revenue).toFixed(2)}</TableCell>
                     <TableCell>
                       <Switch checked={s.is_featured} onCheckedChange={(v) => act(() => update({ data: { sellerId: s.id, patch: { is_featured: v } } }))} />
                     </TableCell>

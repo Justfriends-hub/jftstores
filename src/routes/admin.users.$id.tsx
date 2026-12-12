@@ -110,7 +110,7 @@ function UserDetailPage() {
                   <span>{new Date(o.created_at).toLocaleString()}</span>
                   <span className="flex items-center gap-3">
                     <Badge variant="secondary">{o.status}</Badge>
-                    <span>€{Number(o.total_amount).toFixed(2)}</span>
+                    <span>₦{Number(o.total_amount).toFixed(2)}</span>
                   </span>
                 </li>
               ))}
