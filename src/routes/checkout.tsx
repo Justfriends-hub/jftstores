@@ -127,20 +127,20 @@ function CheckoutPage() {
   return (
     <PageShell>
       <section className="mx-auto max-w-5xl px-4 py-8 sm:py-12 sm:px-6 pb-32 md:pb-12">
-        <Link to="/cart" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <Link to="/cart" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-[var(--brand-green-deep)]">
           <ArrowLeft className="h-4 w-4" /> Back to cart
         </Link>
-        <h1 className="mt-3 font-serif text-3xl sm:text-4xl">Checkout</h1>
+        <h1 className="mt-3 font-serif text-[28px] leading-tight text-[var(--brand-green-deep)] sm:text-4xl">Check<em className="text-[var(--brand-orange)]">out</em></h1>
         <p className="mt-1 text-sm text-muted-foreground">Secure payment powered by Paystack.</p>
 
         <div className="mt-6 grid gap-6 md:grid-cols-[1fr_360px]">
           {/* Order summary - shows first on mobile */}
-          <aside className="order-1 md:order-2 h-fit rounded-2xl border border-border bg-card p-5">
-            <h2 className="font-serif text-lg">Order summary</h2>
+          <aside className="order-1 h-fit rounded-3xl border border-border bg-card p-5 shadow-sm md:order-2">
+            <h2 className="font-serif text-lg text-[var(--brand-green-deep)]">Order summary</h2>
             <div className="mt-4 space-y-4 max-h-[50vh] overflow-y-auto">
               {bySeller.map((g) => (
                 <div key={g.sellerId} className="border-b border-border pb-3 last:border-0">
-                  <div className="text-xs font-semibold text-muted-foreground">{g.sellerName}</div>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--brand-green-deep)]"><span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-green)]" />{g.sellerName}</div>
                   <ul className="mt-2 space-y-3">
                     {g.items.map((it) => {
                       const negotiated = typeof it.negotiatedPrice === "number" && it.negotiatedPrice < it.price;
@@ -148,7 +148,7 @@ function CheckoutPage() {
                       return (
                         <li key={it.productId} className="flex gap-3 text-sm">
                           <div
-                            className="h-12 w-12 shrink-0 rounded-lg bg-muted"
+                            className="h-12 w-12 shrink-0 rounded-xl bg-[oklch(0.95_0.02_85)]"
                             style={it.image ? { backgroundImage: `url(${it.image})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
                           />
                           <div className="min-w-0 flex-1">
@@ -164,7 +164,7 @@ function CheckoutPage() {
                             )}
                             {!negotiated && (
                               <div className="mt-1.5">
-                                <NegotiateButton sellerId={it.sellerId} productId={it.productId} className="h-8 text-xs px-3" label="Negotiate Price ðŸ’¬" />
+                                <NegotiateButton sellerId={it.sellerId} productId={it.productId} className="h-8 text-xs px-3" label="Negotiate Price 💬" />
                               </div>
                             )}
                           </div>
@@ -178,7 +178,7 @@ function CheckoutPage() {
                   </div>
                   {g.savings > 0 && (
                     <div className="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400">
-                      You saved ₦{g.savings.toLocaleString()} here ðŸŽ‰
+                      You saved ₦{g.savings.toLocaleString()} here 🎉
                     </div>
                   )}
                 </div>
@@ -186,34 +186,34 @@ function CheckoutPage() {
             </div>
             {savings > 0 && (
               <div className="mt-3 text-xs text-emerald-700 dark:text-emerald-400 text-right">
-                Total savings: -₦{savings.toLocaleString()} ðŸŽ‰
+                Total savings: -₦{savings.toLocaleString()} 🎉
               </div>
             )}
             <div className="mt-2 flex items-baseline justify-between border-t border-border pt-3">
               <span className="text-sm text-muted-foreground">Grand total</span>
               <div className="text-right">
                 {savings > 0 && <div className="text-xs text-muted-foreground line-through">₦{originalTotal.toLocaleString()}</div>}
-                <span className="font-serif text-2xl">₦{total.toLocaleString()}</span>
+                <span className="font-serif text-2xl font-bold text-[var(--brand-green-deep)]">₦{total.toLocaleString()}</span>
               </div>
             </div>
           </aside>
 
           {/* Customer details */}
-          <div className="order-2 md:order-1 rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <h2 className="font-serif text-lg">Your details</h2>
+          <div className="order-2 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6 md:order-1">
+            <h2 className="font-serif text-lg text-[var(--brand-green-deep)]">Your details</h2>
             <p className="mt-1 text-xs text-muted-foreground">Sellers use these to confirm and ship your order.</p>
             <div className="mt-4 space-y-4">
               <div>
                 <Label htmlFor="name">Full name</Label>
-                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Adaeze Okeke" autoComplete="name" className="mt-1 h-11" />
+                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Adaeze Okeke" autoComplete="name" className="mt-1.5 h-12 rounded-full px-4" />
               </div>
               <div>
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" className="mt-1 h-11" />
+                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" className="mt-1.5 h-12 rounded-full px-4" />
               </div>
               <div>
                 <Label htmlFor="phone">Phone number</Label>
-                <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234 800 000 0000" autoComplete="tel" className="mt-1 h-11" />
+                <Input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234 800 000 0000" autoComplete="tel" className="mt-1.5 h-12 rounded-full px-4" />
               </div>
             </div>
 
@@ -221,7 +221,7 @@ function CheckoutPage() {
               onClick={handlePay}
               disabled={paying || count === 0}
               size="lg"
-              className="mt-6 hidden md:flex w-full rounded-full text-base"
+              className="mt-6 hidden h-12 w-full rounded-full bg-[var(--brand-green)] text-base font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)] md:flex"
             >
               {paying ? "Processing…" : `Pay ₦${total.toLocaleString()} with Paystack`}
             </Button>
@@ -233,12 +233,12 @@ function CheckoutPage() {
       </section>
 
       {/* Sticky pay button on mobile */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+      <div className="fixed inset-x-0 bottom-[62px] z-40 border-t border-border bg-background/95 p-3 backdrop-blur md:hidden">
         <Button
           onClick={handlePay}
           disabled={paying || count === 0}
           size="lg"
-          className="w-full rounded-full text-base h-12"
+          className="h-12 w-full rounded-full bg-[var(--brand-green)] text-base font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)]"
         >
           {paying ? "Processing…" : `Pay ₦${total.toLocaleString()}`}
         </Button>
