@@ -14,6 +14,7 @@ import {
   ChevronDown,
   SlidersHorizontal,
   Mic,
+  ArrowLeft,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
@@ -371,7 +372,36 @@ export function MobileBottomNav() {
   );
 }
 
-export function PageShell({ children }: { children: ReactNode }) {
+/** Minimal header for sign-in / sign-up: back arrow + logo only, no search, no exits. */
+export function AuthHeader() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur">
+      <span aria-hidden="true" className="absolute right-0 top-0 h-full w-[5px] opacity-80" style={{ background: "repeating-linear-gradient(45deg,#f97316 0 6px,#0b5a2a 6px 12px,#e8a33d 12px 18px,#fdf3e3 18px 24px)" }} />
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-3.5 py-2.5 sm:px-6">
+        <Link
+          to="/"
+          aria-label="Back to home"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card shadow-sm ring-1 ring-border transition hover:bg-muted"
+        >
+          <ArrowLeft className="h-5 w-5 text-[var(--brand-green-deep)]" />
+        </Link>
+        <Link to="/" className="w-[110px] shrink-0" aria-label="JFT Stores home">
+          <JftLogo />
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+export function PageShell({ children, auth = false }: { children: ReactNode; auth?: boolean }) {
+  if (auth) {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <AuthHeader />
+        <main className="flex-1">{children}</main>
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
