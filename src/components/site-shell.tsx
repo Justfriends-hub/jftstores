@@ -159,13 +159,13 @@ export function SiteHeader() {
           <Link
             to="/stores"
             className="mr-0.5 flex items-center gap-1 sm:mr-1 sm:gap-1.5"
-            aria-label="Deliver to Lagos, NG"
+            aria-label="Deliver to Port Harcourt, NG"
           >
             <MapPin className="h-5 w-5 text-[var(--brand-green)]" />
             <span className="leading-tight">
               <span className="block text-[10px] text-muted-foreground">Deliver to</span>
               <span className="flex items-center gap-0.5 whitespace-nowrap text-[12px] font-bold">
-                Lagos, NG <ChevronDown className="h-3.5 w-3.5" />
+                Port Harcourt, NG <ChevronDown className="h-3.5 w-3.5" />
               </span>
             </span>
           </Link>

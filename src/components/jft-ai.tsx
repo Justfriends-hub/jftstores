@@ -46,7 +46,7 @@ const KNOWLEDGE: Array<{ test: RegExp; text: string }> = [
   },
   {
     test: /deliver|shipping|transport|dispatch|nationwide|how long/,
-    text: "Delivery is arranged between you and the seller after payment — many sellers deliver nationwide. Message the seller on WhatsApp or in Messages to confirm delivery cost and timing before or right after you order.",
+    text: "Delivery is Port Harcourt based for now. After payment, message the seller on WhatsApp or in Messages to confirm your delivery cost and timing within Port Harcourt.",
   },
   {
     test: /refund|return|scam|protect|dispute|wrong|damaged|not.*deliver|problem.*order/,
