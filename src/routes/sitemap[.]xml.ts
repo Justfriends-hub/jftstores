@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { readSitemapCache, writeSitemapCache } from "@/lib/sitemap-revalidate.server";
+import { cleanStoreSlug } from "@/lib/store-slug-alias";
 
 // The sitemap is served from both live domains (jftstores.shop and
 // jftstores.lovable.app). Sitemap URLs must match the host serving the file,
@@ -31,6 +32,11 @@ async function buildSitemap(baseUrl: string): Promise<string> {
     { path: "/sell", changefreq: "monthly", priority: "0.8" },
     { path: "/login", changefreq: "yearly", priority: "0.3" },
     { path: "/register", changefreq: "yearly", priority: "0.3" },
+    { path: "/about", changefreq: "monthly", priority: "0.6" },
+    { path: "/help", changefreq: "monthly", priority: "0.6" },
+    { path: "/contact", changefreq: "monthly", priority: "0.5" },
+    { path: "/terms", changefreq: "yearly", priority: "0.3" },
+    { path: "/privacy", changefreq: "yearly", priority: "0.3" },
   ];
 
   // Storefronts: only approved sellers WITH at least one active product (no thin empty pages in sitemap)
@@ -43,7 +49,7 @@ async function buildSitemap(baseUrl: string): Promise<string> {
       const { data: prods } = await supabase.from("products").select("seller_id").eq("is_active", true).in("seller_id", ids);
       for (const p of prods ?? []) productsBySeller.add((p as any).seller_id);
     }
-    for (const s of sellers ?? []) if (s.slug && s.status === "approved" && productsBySeller.has(s.id)) entries.push({ path: `/store/${s.slug}`, changefreq: "weekly", priority: "0.7" });
+    for (const s of sellers ?? []) if (s.slug && s.status === "approved" && productsBySeller.has(s.id)) entries.push({ path: `/store/${cleanStoreSlug(s.slug)}`, changefreq: "weekly", priority: "0.7" });
   } catch (err) { console.error("[sitemap] storefront list unavailable", err); }
 
   // PRODUCTS: biggest SEO surface — each product gets its own indexable URL

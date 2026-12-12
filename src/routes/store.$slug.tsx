@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { MessageCircle, ShoppingBag, ArrowRight, Plus, Minus, BadgeCheck, Heart } from "lucide-react";
@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
+import { CLEAN_SLUG_BY_SAVED, SAVED_SLUG_BY_CLEAN } from "@/lib/store-slug-alias";
 
 type Theme = { slug: string; css_config: Record<string, string> };
 type Seller = {
@@ -24,10 +25,13 @@ type Product = {
 
 export const Route = createFileRoute("/store/$slug")({
   loader: async ({ params }) => {
+    const clean = CLEAN_SLUG_BY_SAVED[params.slug];
+    if (clean) throw redirect({ to: "/store/$slug", params: { slug: clean }, replace: true });
+    const savedSlug = SAVED_SLUG_BY_CLEAN[params.slug] ?? params.slug;
     const { data: seller, error } = await supabase
       .from("sellers")
       .select("id, slug, business_name, description, logo_url, banner_url, category, status, themes(slug, css_config)")
-      .eq("slug", params.slug)
+      .eq("slug", savedSlug)
       .eq("status", "approved")
       .maybeSingle();
     if (error) throw error;
