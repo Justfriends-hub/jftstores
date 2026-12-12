@@ -5,6 +5,7 @@ import { PageShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { STORE_CATEGORIES, categoryMatchTerms } from "@/lib/constants";
 import { sanitizeSearchTerm } from "@/lib/search";
+import { BadgeCheck, ArrowRight } from "lucide-react";
 import { getSeoOrigin } from "@/lib/seo";
 
 const searchSchema = z.object({
@@ -33,6 +34,13 @@ export const Route = createFileRoute("/stores")({
   },
   component: StoresPage,
 });
+
+const SHOP_BANDS = [
+  "linear-gradient(120deg, var(--brand-green-deep), var(--brand-green))",
+  "linear-gradient(120deg, oklch(0.58 0.16 45), var(--brand-orange))",
+  "linear-gradient(120deg, oklch(0.35 0.09 160), oklch(0.45 0.11 140))",
+  "linear-gradient(120deg, oklch(0.50 0.13 35), oklch(0.62 0.16 45))",
+];
 
 function StoresPage() {
   const { q, category } = Route.useSearch();
@@ -72,41 +80,47 @@ function StoresPage() {
 
   return (
     <PageShell>
-      <section className="border-b border-border bg-gradient-to-b from-[var(--sand)] to-background">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-          <h1 className="font-serif text-3xl sm:text-4xl">Browse stores</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-green-200">● Active & Live — Highly Recommended</span>{" "}
-            Join the active community — shop from verified independent sellers. Tap any shop to enter their world.
-          </p>
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10">
+        <h1 className="font-serif text-[26px] leading-tight text-[var(--brand-green-deep)] sm:text-4xl">
+          Browse <em className="text-[var(--brand-orange)]">stores</em>
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+          <span className="mr-1.5 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-green-200">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+          </span>
+          Shop from verified independent sellers. Tap any shop to enter their world.
+        </p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button
+            onClick={() => navigate({ search: { q, category: undefined } })}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              !category
+                ? "bg-[var(--brand-green)] text-white shadow-md shadow-green-900/20"
+                : "border border-border bg-card hover:border-[var(--brand-green)] hover:text-[var(--brand-green-deep)]"
+            }`}
+          >
+            All
+          </button>
+          {STORE_CATEGORIES.map((c) => (
             <button
-              onClick={() => navigate({ search: { q, category: undefined } })}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                !category ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"
+              key={c}
+              onClick={() => navigate({ search: { q, category: c } })}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                category === c
+                  ? "bg-[var(--brand-green)] text-white shadow-md shadow-green-900/20"
+                  : "border border-border bg-card hover:border-[var(--brand-green)] hover:text-[var(--brand-green-deep)]"
               }`}
             >
-              All
+              {c}
             </button>
-            {STORE_CATEGORIES.map((c) => (
-              <button
-                key={c}
-                onClick={() => navigate({ search: { q, category: c } })}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                  category === c ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 py-6 pb-12 sm:px-6 sm:py-10">
         {isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="h-64 animate-pulse rounded-2xl border border-border bg-muted/40" />
             ))}
@@ -120,34 +134,55 @@ function StoresPage() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {stores.map((s) => (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            {stores.map((s, i) => (
               <Link
                 key={s.id}
                 to="/store/$slug"
                 params={{ slug: s.slug }}
-                className="group overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:rounded-3xl"
               >
                 <div
-                  className="aspect-[16/9] w-full bg-gradient-to-br from-[var(--sun)]/40 to-[var(--ocean)]/30"
-                  style={s.banner_url ? { backgroundImage: `url(${s.banner_url})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
-                />
-                <div className="p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-muted">
-                      {s.logo_url ? (
-                        <img src={s.logo_url} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <span className="font-serif">{s.business_name?.[0] ?? "•"}</span>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate font-semibold">{s.business_name}</div>
-                      {s.category && <div className="truncate text-xs text-muted-foreground">{s.category}</div>}
-                    </div>
-                  </div>
-                  {s.description && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{s.description}</p>}
-                  <div className="mt-4 text-sm font-medium text-[var(--ocean)] group-hover:underline">Enter shop →</div>
+                  className="flex items-center gap-2.5 px-3 py-2.5 text-white sm:px-4 sm:py-3.5"
+                  style={{ background: SHOP_BANDS[i % SHOP_BANDS.length] }}
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/15 font-serif text-base font-bold ring-1 ring-white/40 sm:h-11 sm:w-11 sm:text-lg">
+                    {s.logo_url ? (
+                      <img src={s.logo_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      (s.business_name?.[0] ?? "•")
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-1 truncate text-xs font-bold sm:text-[15px]">
+                      {s.business_name}
+                      <BadgeCheck className="h-4 w-4 shrink-0 fill-sky-500 text-white" />
+                    </span>
+                    {s.category && (
+                      <span className="block truncate text-[10px] text-white/85 sm:text-xs">{s.category}</span>
+                    )}
+                  </span>
+                </div>
+                <div
+                  className="relative h-[96px] w-full bg-gradient-to-br from-[oklch(0.94_0.04_150)] to-[oklch(0.94_0.05_55)] sm:aspect-[16/8] sm:h-auto"
+                  style={
+                    s.banner_url
+                      ? {
+                          backgroundImage: `url(${s.banner_url})`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                        }
+                      : undefined
+                  }
+                >
+                  {!s.banner_url && s.description && (
+                    <p className="absolute inset-0 line-clamp-3 p-3 text-xs leading-relaxed text-foreground/70 sm:p-4 sm:text-sm">
+                      {s.description}
+                    </p>
+                  )}
+                  <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[var(--brand-green)] px-3 py-1 text-[11px] font-semibold text-white shadow transition group-hover:bg-[var(--brand-green-deep)] sm:bottom-3 sm:left-3 sm:px-3.5 sm:py-1.5 sm:text-xs">
+                    Visit Store <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
                 </div>
               </Link>
             ))}

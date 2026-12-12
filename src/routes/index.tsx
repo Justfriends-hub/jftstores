@@ -545,7 +545,7 @@ function HomePage() {
       </section>
 
       {/* Featured shops */}
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14">
         <div className="mb-1.5 flex items-end justify-between gap-4 sm:mb-6">
           <h2 className="font-serif text-[19px] leading-none text-[var(--brand-green-deep)] sm:text-3xl">
             Featured shops
@@ -590,7 +590,7 @@ function HomePage() {
                   </span>
                 </div>
                 <div
-                  className="relative h-[40px] w-full bg-gradient-to-br from-[oklch(0.94_0.04_150)] to-[oklch(0.94_0.05_55)] sm:aspect-[16/8] sm:h-auto"
+                  className="relative h-[72px] w-full bg-gradient-to-br from-[oklch(0.94_0.04_150)] to-[oklch(0.94_0.05_55)] sm:aspect-[16/8] sm:h-auto"
                   style={
                     s.banner_url
                       ? {
