@@ -50,9 +50,16 @@ function AdminSidebar() {
   }, [refresh]);
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar
+      collapsible="icon"
+      className="ankara-pattern border-r-0 text-white [&_[data-sidebar=sidebar]]:bg-transparent"
+      style={{ "--sidebar": "var(--brand-green-deep)", "--sidebar-foreground": "#fff", "--sidebar-accent": "oklch(1 0 0 / 0.12)", "--sidebar-accent-foreground": "#fff", "--sidebar-border": "oklch(1 0 0 / 0.15)" } as React.CSSProperties}
+    >
       <SidebarHeader>
-        <div className="px-2 py-3 font-serif text-base">Admin</div>
+        <div className="px-2 py-3">
+          <div className="font-serif text-lg leading-none">JFT <span className="text-[var(--brand-orange)]">Stores</span></div>
+          <div className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-white/70">Admin panel</div>
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -60,7 +67,7 @@ function AdminSidebar() {
             <SidebarMenu>
               {items.map((it) => (
                 <SidebarMenuItem key={it.url}>
-                  <SidebarMenuButton asChild isActive={isActive(it.url, it.exact)} tooltip={it.title}>
+                  <SidebarMenuButton asChild isActive={isActive(it.url, it.exact)} tooltip={it.title} className="rounded-full font-medium text-white/85 hover:bg-white/10 hover:text-white data-[active=true]:bg-[var(--brand-orange)] data-[active=true]:font-bold data-[active=true]:text-white">
                     <Link to={it.url}>
                       <it.icon className="h-4 w-4" />
                       <span>{it.title}</span>
@@ -70,7 +77,7 @@ function AdminSidebar() {
                 </SidebarMenuItem>
               ))}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Back to site">
+                <SidebarMenuButton asChild tooltip="Back to site" className="rounded-full font-medium text-white/85 hover:bg-white/10 hover:text-white">
                   <Link to="/">
                     <ArrowLeft className="h-4 w-4" />
                     <span>Back to site</span>
@@ -88,12 +95,15 @@ function AdminSidebar() {
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-muted/20">
+      <div className="flex min-h-screen w-full bg-[oklch(0.97_0.015_85)]">
         <AdminSidebar />
         <div className="flex flex-1 flex-col">
-          <header className="flex h-12 items-center gap-2 border-b bg-background px-2">
-            <SidebarTrigger />
-            <span className="text-sm font-medium">Admin panel</span>
+          <header className="flex h-14 items-center gap-2 border-b border-border bg-card px-3 shadow-sm">
+            <SidebarTrigger className="rounded-full hover:bg-muted" />
+            <span className="font-serif text-base text-[var(--brand-green-deep)]">Admin <em className="text-[var(--brand-orange)]">panel</em></span>
+            <span className="ml-auto inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[oklch(0.95_0.03_150)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--brand-green-deep)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live
+            </span>
           </header>
           <main className="flex-1 overflow-x-auto p-4 sm:p-6">{children ?? <Outlet />}</main>
         </div>
