@@ -310,6 +310,13 @@ export function SiteFooter() {
             Built for independent store owners. Discover small shops, message them
             on WhatsApp, and check out in one place.
           </p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/75">
+            <li><Link to="/about" className="hover:text-white">About us</Link></li>
+            <li><Link to="/terms" className="hover:text-white">Terms</Link></li>
+            <li><Link to="/privacy" className="hover:text-white">Privacy</Link></li>
+            <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
+            <li><Link to="/help" className="hover:text-white">Help</Link></li>
+          </ul>
         </div>
       </div>
       <div className="border-t border-white/15 py-4 pb-24 text-center text-xs text-white/60 md:pb-4">
