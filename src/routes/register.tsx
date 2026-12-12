@@ -1,6 +1,7 @@
 ﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Eye, EyeOff, Store } from "lucide-react";
 import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +39,7 @@ function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // ---- BOUNCE HANDOFF (B) ----
   useEffect(() => {
@@ -115,14 +117,20 @@ function RegisterPage() {
   };
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-md px-4 py-16 sm:px-6">
-        <h1 className="font-serif text-3xl">Join JFT STORES — MARKETPLACE</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Highly recommended — join the active community. One free account to shop from live verified stores and open your own storefront.
-        </p>
+    <PageShell auth>
+      <section className="mx-auto max-w-md px-4 py-5 pb-10 sm:px-6 sm:py-8">
+        <div className="ankara-pattern overflow-hidden rounded-[2rem] px-6 py-5 text-white shadow-md">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+          </span>
+          <h1 className="mt-2.5 font-serif text-3xl">
+            Join <em className="text-[var(--brand-orange)]">JFT Stores</em>
+          </h1>
+        </div>
 
-        <Button onClick={onGoogle} variant="outline" className="mt-6 w-full rounded-full">
+        <div className="mt-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <Button onClick={onGoogle} variant="outline" className="h-12 w-full rounded-full bg-white font-semibold shadow-sm">
+          <span className="mr-2 grid h-5 w-5 place-items-center rounded-full bg-[var(--brand-green)] text-[11px] font-bold text-white">G</span>
           Continue with Google
         </Button>
 
@@ -133,26 +141,41 @@ function RegisterPage() {
         <form onSubmit={onRegister} className="space-y-4">
           <div>
             <Label htmlFor="name">Full name</Label>
-            <Input id="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
+            <Input id="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" placeholder="Your full name" className="mt-1.5 h-12 rounded-full px-4" />
           </div>
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" className="mt-1.5 h-12 rounded-full px-4" />
           </div>
           <div>
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+            <div className="relative">
+              <Input id="password" type={showPassword ? "text" : "password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="Choose a password" className="mt-1.5 h-12 rounded-full px-4 pr-12" />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 mt-[3px] -translate-y-1/2 text-muted-foreground transition hover:text-[var(--brand-green-deep)]"
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
             <p className="mt-1 text-[11px] text-muted-foreground">At least 8 characters.</p>
           </div>
-          <Button type="submit" disabled={loading} className="w-full rounded-full">
+          <Button type="submit" disabled={loading} className="h-12 w-full rounded-full bg-[var(--brand-green)] font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)]">
             {loading ? "Creating…" : "Create account"}
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link to="/login" className="font-medium text-foreground hover:underline">Sign in</Link>
+        <p className="mt-5 flex items-center justify-center gap-1.5 rounded-2xl bg-[oklch(0.96_0.03_85)] px-4 py-3 text-center text-xs font-medium text-[var(--brand-green-deep)]">
+          <Store className="h-4 w-4 shrink-0 text-[var(--brand-orange)]" />
+          Want to sell? You can open a free shop after signing up.
         </p>
+        <p className="mt-4 text-center text-sm text-muted-foreground">
+          Already have an account?{" "}
+          <Link to="/login" className="font-bold text-[var(--brand-orange)] hover:underline">Sign in</Link>
+        </p>
+        </div>
       </section>
     </PageShell>
   );

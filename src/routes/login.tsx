@@ -1,6 +1,7 @@
 ﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Eye, EyeOff } from "lucide-react";
 import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,8 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   // ---- BOUNCE HANDOFF (B): if user was bounced from .shop, store handoff + bounce back ----
   useEffect(() => {
@@ -101,6 +104,20 @@ function LoginPage() {
     toast.success("Welcome back!");
   };
 
+  const onForgotPassword = async () => {
+    if (!email.trim()) {
+      toast.error("Enter your email above first, then tap Forgot password");
+      return;
+    }
+    setResetting(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/login`,
+    });
+    setResetting(false);
+    if (error) return toast.error(error.message);
+    toast.success("Password reset link sent — check your email.");
+  };
+
   const onGoogle = async () => {
     // FIXED: Never throw shop users to lovable — stay on current host
     // Lovable backend now whitelists jftstores.shop (or fallback in lovable/index.ts handles it)
@@ -112,12 +129,18 @@ function LoginPage() {
   };
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-md px-4 py-16 sm:px-6">
-        <h1 className="font-serif text-3xl">Welcome back</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Sign in to manage your shop or track your orders.</p>
+    <PageShell auth>
+      <section className="mx-auto flex min-h-[calc(100dvh-57px)] w-full max-w-md flex-col justify-center px-4 py-5 sm:px-6">
+        <div className="ankara-pattern overflow-hidden rounded-[2rem] px-6 py-5 text-white shadow-md">
+          <h1 className="font-serif text-3xl">
+            Welcome <em className="text-[var(--brand-orange)]">back</em>
+          </h1>
+          <p className="mt-1 text-sm text-white/85">Sign in to manage your shop or track your orders.</p>
+        </div>
 
-        <Button onClick={onGoogle} variant="outline" className="mt-6 w-full rounded-full">
+        <div className="mt-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <Button onClick={onGoogle} variant="outline" className="h-12 w-full rounded-full bg-white font-semibold shadow-sm">
+          <span className="mr-2 grid h-5 w-5 place-items-center rounded-full bg-[var(--brand-green)] text-[11px] font-bold text-white">G</span>
           Continue with Google
         </Button>
 
@@ -128,21 +151,42 @@ function LoginPage() {
         <form onSubmit={onEmailLogin} className="space-y-4">
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" className="mt-1.5 h-12 rounded-full px-4" />
           </div>
           <div>
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+            <div className="relative">
+              <Input id="password" type={showPassword ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="Your password" className="mt-1.5 h-12 rounded-full px-4 pr-12" />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 mt-[3px] -translate-y-1/2 text-muted-foreground transition hover:text-[var(--brand-green-deep)]"
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
+            <div className="mt-2 text-right">
+              <button
+                type="button"
+                onClick={onForgotPassword}
+                disabled={resetting}
+                className="text-xs font-semibold text-[var(--brand-orange)] hover:underline disabled:opacity-60"
+              >
+                {resetting ? "Sending reset link…" : "Forgot password?"}
+              </button>
+            </div>
           </div>
-          <Button type="submit" disabled={loading} className="w-full rounded-full">
+          <Button type="submit" disabled={loading} className="h-12 w-full rounded-full bg-[var(--brand-green)] font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)]">
             {loading ? "Signing in…" : "Sign in"}
           </Button>
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           New here?{" "}
-          <Link to="/register" className="font-medium text-foreground hover:underline">Create an account</Link>
+          <Link to="/register" className="font-bold text-[var(--brand-orange)] hover:underline">Create an account</Link>
         </p>
+        </div>
       </section>
     </PageShell>
   );
