@@ -85,41 +85,58 @@ function DashboardPage() {
 
   return (
     <PageShell>
-      <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-6">
+      <section className="mx-auto max-w-5xl space-y-5 px-4 py-5 pb-14 sm:px-6 sm:py-8">
         <DashboardOnboarding sellerStatus={seller.status} />
-        <header className="relative overflow-hidden rounded-[20px] border border-white/50 bg-white/70 backdrop-blur-xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="grid h-16 w-16 sm:h-20 sm:w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted ring-1 ring-border">
-              {seller.logo_url ? (
-                <img src={seller.logo_url} alt={seller.business_name} className="h-full w-full object-cover" />
-              ) : (
-                <span className="font-serif text-2xl text-muted-foreground">{seller.business_name[0]}</span>
-              )}
+        <header className="ankara-pattern relative overflow-hidden rounded-[2rem] p-5 text-white shadow-md sm:p-6">
+          {seller.banner_url && (
+            <>
+              <img src={seller.banner_url} alt="" className="absolute inset-0 h-full w-full object-cover object-[75%_20%] opacity-40" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-green-deep)] via-[var(--brand-green-deep)]/85 to-transparent" />
+            </>
+          )}
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white/15 ring-1 ring-white/40 sm:h-20 sm:w-20">
+                {seller.logo_url ? (
+                  <img src={seller.logo_url} alt={seller.business_name} className="h-full w-full object-cover" />
+                ) : (
+                  <span className="font-serif text-3xl font-bold">{seller.business_name[0]}</span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <h1 className="truncate font-serif text-3xl leading-tight sm:text-4xl">{seller.business_name}</h1>
+                <p className="mt-0.5 text-sm text-white/85">Seller dashboard</p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-[var(--brand-green-deep)] shadow-sm">
+                    <span className={`h-2 w-2 rounded-full ${seller.status === "approved" ? "bg-green-500" : "bg-[var(--brand-orange)]"}`} />
+                    Status: <span className="capitalize">{seller.status}</span>
+                  </span>
+                  {seller.status === "approved" && (
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[var(--brand-orange)] px-3 py-1 text-xs font-bold text-white shadow-sm">
+                      Active &amp; Live — Highly Recommended
+                    </span>
+                  )}
+                </div>
+                {seller.status !== "approved" && (
+                  <p className="mt-2 max-w-md text-xs text-white/90">✓ Your store is active and joining the highly recommended community — you'll be live momentarily. Add products and customise now so you launch strong.</p>
+                )}
+              </div>
             </div>
-            <div className="min-w-0">
-              <h1 className="font-serif text-2xl sm:text-3xl truncate">{seller.business_name}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Status: <Badge variant={seller.status === "approved" ? "default" : "secondary"}>{seller.status}</Badge>
-              </p>
-              {seller.status !== "approved" && (
-                <p className="mt-2 text-xs text-green-700 dark:text-green-400">✓ Your store is active and joining the highly recommended community — you'll be live momentarily. Add products and customise now so you launch strong.</p>
-              )}
-            </div>
+            <Button asChild className="h-11 rounded-full bg-[var(--brand-orange)] px-5 font-semibold text-white shadow-md shadow-orange-950/30 hover:bg-[oklch(0.62_0.19_45)]">
+              <Link to="/store/$slug" params={{ slug: seller.slug }}>View storefront</Link>
+            </Button>
           </div>
-          <Button asChild variant="outline" className="rounded-full">
-            <Link to="/store/$slug" params={{ slug: seller.slug }}>View storefront</Link>
-          </Button>
         </header>
 
         <Tabs defaultValue={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "messages" ? "messages" : "products"} className="w-full">
-          <TabsList>
-            <TabsTrigger value="products">Products</TabsTrigger>
-            <TabsTrigger value="settings">Store & theme</TabsTrigger>
-            <TabsTrigger value="messages" className="gap-2">
+          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border border-border bg-card p-1 shadow-sm">
+            <TabsTrigger value="products" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Products</TabsTrigger>
+            <TabsTrigger value="settings" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Store &amp; theme</TabsTrigger>
+            <TabsTrigger value="messages" className="gap-2 rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">
               Messages
               <UnreadBadge count={sellerTotal} />
             </TabsTrigger>
-            <TabsTrigger value="orders">Orders</TabsTrigger>
+            <TabsTrigger value="orders" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Orders</TabsTrigger>
           </TabsList>
 
           <TabsContent value="products" className="mt-6">
@@ -131,23 +148,23 @@ function DashboardPage() {
           </TabsContent>
 
           <TabsContent value="messages" className="mt-6">
-            <h2 className="font-serif text-xl mb-3">Customer messages</h2>
+            <h2 className="mb-3 font-serif text-xl text-[var(--brand-green-deep)]">Customer <em className="text-[var(--brand-orange)]">messages</em></h2>
             <SellerMessages initialOpen={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("c") : null} />
           </TabsContent>
 
           <TabsContent value="orders" className="mt-6">
-            <h2 className="font-serif text-xl mb-3">Recent orders ({items.length})</h2>
+            <h2 className="mb-3 font-serif text-xl text-[var(--brand-green-deep)]">Recent <em className="text-[var(--brand-orange)]">orders</em> ({items.length})</h2>
             {items.length === 0 ? (
-              <Card><CardContent className="p-6 text-center text-sm text-muted-foreground">No orders yet.</CardContent></Card>
+              <Card className="rounded-3xl border-dashed shadow-sm"><CardContent className="p-8 text-center text-sm text-muted-foreground">No orders yet. Share your storefront link — your first sale is coming.</CardContent></Card>
             ) : (
-              <ul className="divide-y divide-border rounded-lg border border-border">
+              <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
                 {items.map((it) => (
                   <li key={it.id} className="flex items-center justify-between px-4 py-3 text-sm gap-3">
                     <div className="min-w-0">
                       <p className="font-medium truncate">{it.product_name}</p>
                       <p className="text-xs text-muted-foreground">× {it.quantity} · ₦{(Number(it.price_at_purchase) * it.quantity).toLocaleString()} · {new Date(it.created_at).toLocaleDateString()}</p>
                     </div>
-                    <Button size="sm" variant={it.fulfilled ? "ghost" : "outline"} onClick={() => toggleFulfilled(it)}>
+                    <Button size="sm" variant={it.fulfilled ? "ghost" : "outline"} onClick={() => toggleFulfilled(it)} className={it.fulfilled ? "rounded-full font-semibold text-[var(--brand-green)]" : "rounded-full border-[var(--brand-green)] font-semibold text-[var(--brand-green-deep)] hover:bg-[oklch(0.95_0.03_150)]"}>
                       {it.fulfilled ? "Fulfilled ✓" : "Mark fulfilled"}
                     </Button>
                   </li>

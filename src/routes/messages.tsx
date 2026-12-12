@@ -73,20 +73,20 @@ function MessagesPage() {
 
   return (
     <PageShell>
-      <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-4">
+      <section className="mx-auto max-w-3xl space-y-4 px-4 py-5 pb-14 sm:px-6 sm:py-8">
         <div className="flex items-center gap-3">
-          <h1 className="font-serif text-3xl">Messages</h1>
+          <h1 className="font-serif text-[28px] leading-tight text-[var(--brand-green-deep)] sm:text-4xl">Your <em className="text-[var(--brand-orange)]">messages</em></h1>
           <UnreadBadge count={customerTotal} />
         </div>
         <ConversationFilters value={filter} onChange={setFilter} counts={counts} />
         {visible.length === 0 ? (
-          <Card><CardContent className="p-6 text-sm text-muted-foreground text-center">No conversations in this view.</CardContent></Card>
+          <Card className="rounded-3xl border-dashed shadow-sm"><CardContent className="p-8 text-center text-sm text-muted-foreground">No conversations in this view. Message a seller from any store page to start one.</CardContent></Card>
         ) : (
-          <ul className="divide-y divide-border rounded-lg border border-border bg-background">
-            {visible.map((c) => {
+          <ul className="space-y-3">
+            {visible.map((c, ci) => {
               const unread = byConversation[c.id] ?? 0;
               return (
-                <li key={c.id} className={`px-4 py-3 ${unread ? "bg-muted/30" : ""}`}>
+                <li key={c.id} className={`rounded-3xl border border-border bg-card px-4 py-3 shadow-sm ${unread ? "ring-1 ring-[var(--brand-orange)]/50" : ""}`}>
                   <div
                     role="button"
                     tabIndex={0}
@@ -94,15 +94,18 @@ function MessagesPage() {
                     onKeyDown={(e) => { if (e.key === "Enter") { setOpenId(c.id); setTimeout(() => { void refreshUnread(); }, 400); } }}
                     className="flex w-full items-center gap-3 text-left cursor-pointer"
                   >
-                    <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl text-white"
+                      style={{ background: ci % 2 === 0 ? "linear-gradient(135deg, var(--brand-green-deep), var(--brand-green))" : "linear-gradient(135deg, oklch(0.58 0.16 45), var(--brand-orange))" }}
+                    >
                       {c.sellers?.logo_url
                         ? <img src={c.sellers.logo_url} alt="" className="h-full w-full object-cover" />
-                        : <span className="font-serif text-sm">{c.sellers?.business_name?.[0] ?? "?"}</span>}
+                        : <span className="font-serif text-base font-bold">{c.sellers?.business_name?.[0] ?? "?"}</span>}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className={`truncate ${unread ? "font-semibold" : "font-medium"}`}>{c.sellers?.business_name ?? "Store"}</span>
-                        <Badge variant="secondary" className="capitalize text-[10px]">{c.status.replace("_", " ")}</Badge>
+                        <Badge className={`capitalize text-[10px] ${c.status === "price_agreed" ? "bg-[var(--brand-green)] text-white" : c.status === "negotiating" ? "bg-[var(--brand-orange)] text-white" : "bg-[oklch(0.95_0.03_150)] text-[var(--brand-green-deep)]"}`}>{c.status.replace("_", " ")}</Badge>
                         <UnreadBadge count={unread} />
                       </div>
                       <div className="text-xs text-muted-foreground">
