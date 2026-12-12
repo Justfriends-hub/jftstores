@@ -1,4 +1,4 @@
-﻿@import "tailwindcss" source(none);
+@import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
@@ -48,6 +48,8 @@
   --color-terracotta-foreground: var(--terracotta-foreground);
   --color-sand: var(--sand);
   --color-olive: var(--olive);
+  --color-brand-green: var(--brand-green);
+  --color-brand-orange: var(--brand-orange);
 
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -58,42 +60,45 @@
 
   /* Warm Mediterranean defaults */
   --background: oklch(0.985 0.012 85);          /* warm cream */
-  --foreground: oklch(0.22 0.04 250);            /* deep navy */
+  --foreground: oklch(0.24 0.03 160);            /* deep green-charcoal */
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.04 250);
+  --card-foreground: oklch(0.24 0.03 160);
 
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.04 250);
+  --popover-foreground: oklch(0.24 0.03 160);
 
-  --primary: oklch(0.42 0.13 250);               /* ocean blue */
+  --primary: oklch(0.40 0.11 155);               /* JFT deep green */
   --primary-foreground: oklch(0.985 0.012 85);
 
   --secondary: oklch(0.95 0.025 85);             /* sand */
-  --secondary-foreground: oklch(0.22 0.04 250);
+  --secondary-foreground: oklch(0.24 0.03 160);
 
   --muted: oklch(0.95 0.018 85);
-  --muted-foreground: oklch(0.46 0.03 250);
+  --muted-foreground: oklch(0.46 0.03 160);
 
-  --accent: oklch(0.78 0.15 75);                 /* sun-accent */
-  --accent-foreground: oklch(0.22 0.04 250);
+  --accent: oklch(0.68 0.19 45);                 /* JFT vibrant orange */
+  --accent-foreground: oklch(0.985 0.012 85);
 
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
 
   --border: oklch(0.91 0.022 85);
   --input: oklch(0.91 0.022 85);
-  --ring: oklch(0.42 0.13 250);
+  --ring: oklch(0.40 0.11 155);
 
   /* Brand */
   --sun: oklch(0.82 0.16 80);                    /* sun gold */
-  --sun-foreground: oklch(0.22 0.04 250);
-  --ocean: oklch(0.42 0.13 250);                 /* deep ocean */
+  --sun-foreground: oklch(0.24 0.03 160);
+  --ocean: oklch(0.36 0.10 155);                 /* deep green (was ocean) */
   --ocean-foreground: oklch(0.985 0.012 85);
-  --terracotta: oklch(0.62 0.16 40);
+  --terracotta: oklch(0.66 0.19 45);             /* vibrant orange */
   --terracotta-foreground: oklch(0.985 0.012 85);
   --sand: oklch(0.93 0.04 85);
   --olive: oklch(0.55 0.08 120);
+  --brand-green: oklch(0.40 0.11 155);
+  --brand-green-deep: oklch(0.30 0.09 155);
+  --brand-orange: oklch(0.68 0.19 45);
 }
 
 @layer base {
@@ -113,9 +118,18 @@
 @layer utilities {
   .bg-hero-sun {
     background:
-      radial-gradient(ellipse at top, oklch(0.92 0.10 80 / 0.55), transparent 60%),
-      radial-gradient(ellipse at bottom right, oklch(0.78 0.12 35 / 0.25), transparent 55%),
+      radial-gradient(ellipse at top left, oklch(0.90 0.08 150 / 0.45), transparent 60%),
+      radial-gradient(ellipse at bottom right, oklch(0.80 0.14 45 / 0.28), transparent 55%),
       linear-gradient(180deg, oklch(0.985 0.012 85), oklch(0.965 0.025 85));
+  }
+  /* Ankara-inspired geometric pattern for dark green banners */
+  .ankara-pattern {
+    background-color: var(--brand-green-deep);
+    background-image:
+      radial-gradient(circle at 85% 20%, oklch(0.68 0.19 45 / 0.22) 0 90px, transparent 91px),
+      radial-gradient(circle at 92% 85%, oklch(0.82 0.16 80 / 0.14) 0 130px, transparent 131px),
+      repeating-linear-gradient(45deg, oklch(1 0 0 / 0.045) 0 2px, transparent 2px 26px),
+      repeating-linear-gradient(-45deg, oklch(1 0 0 / 0.045) 0 2px, transparent 2px 26px);
   }
   .text-balance { text-wrap: balance; }
   .glass {
