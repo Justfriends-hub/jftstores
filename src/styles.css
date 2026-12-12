@@ -128,8 +128,8 @@
     background-image:
       radial-gradient(circle at 85% 20%, oklch(0.68 0.19 45 / 0.22) 0 90px, transparent 91px),
       radial-gradient(circle at 92% 85%, oklch(0.82 0.16 80 / 0.14) 0 130px, transparent 131px),
-      repeating-linear-gradient(45deg, oklch(1 0 0 / 0.045) 0 2px, transparent 2px 26px),
-      repeating-linear-gradient(-45deg, oklch(1 0 0 / 0.045) 0 2px, transparent 2px 26px);
+      repeating-linear-gradient(45deg, oklch(0.82 0.16 80 / 0.13) 0 1.5px, transparent 1.5px 20px),
+      repeating-linear-gradient(-45deg, oklch(0.82 0.16 80 / 0.13) 0 1.5px, transparent 1.5px 20px);
   }
   .text-balance { text-wrap: balance; }
   .glass {
