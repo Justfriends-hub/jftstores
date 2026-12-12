@@ -174,182 +174,253 @@ function ProductPage() {
 
   return (
     <PageShell>
-      <div className="bg-[#f1f1f2] min-h-screen">
-        <div className="mx-auto max-w-[1280px] px-3 sm:px-4 py-3">
-          {/* Breadcrumb like JUMIA */}
-          <nav className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" aria-label="Breadcrumb">
-            <Link to="/" className="hover:text-foreground hover:underline">Home</Link> <span>&gt;</span>
-            <span className="hover:text-foreground">{product.category ?? "Category"}</span> <span>&gt;</span>
-            <Link to="/store/$slug" params={{ slug: seller.slug }} className="hover:text-foreground hover:underline">{seller.business_name}</Link> <span>&gt;</span>
-            <span className="text-foreground truncate max-w-[260px]">{product.name}</span>
-          </nav>
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+        {/* Breadcrumb */}
+        <nav className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" aria-label="Breadcrumb">
+          <Link to="/" className="hover:text-[var(--brand-green-deep)] hover:underline">Home</Link> <span>&gt;</span>
+          <span>{product.category ?? "Category"}</span> <span>&gt;</span>
+          <Link to="/store/$slug" params={{ slug: seller.slug }} className="hover:text-[var(--brand-green-deep)] hover:underline">{seller.business_name}</Link> <span>&gt;</span>
+          <span className="max-w-[260px] truncate font-medium text-foreground">{product.name}</span>
+        </nav>
 
-          <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_380px] xl:grid-cols-[380px_1fr_320px]">
-            {/* LEFT — image card (JUMIA style) */}
-            <div className="bg-white rounded-lg border border-black/5 p-3">
-              <div className="relative aspect-square overflow-hidden rounded bg-white">
-                {/* RENEWED vertical ribbon */}
-                <div className="absolute left-0 top-6 z-10 -rotate-90 origin-top-left bg-[#c41e3a] text-white text-[11px] font-bold tracking-widest px-3 py-1">RENEWED</div>
-                <button onClick={() => setWish(!wish)} className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white shadow border border-black/5 hover:scale-105 transition">
-                  <span className={wish ? "text-orange-500" : "text-muted-foreground"}>♡</span>
-                </button>
-                {product.images?.[activeImg] ? (
-                  <img src={product.images[activeImg]} alt={product.name} className="h-full w-full object-contain" fetchPriority="high" />
-                ) : (
-                  <div className="grid h-full place-items-center text-muted-foreground">No image</div>
-                )}
-              </div>
-              <div className="mt-3 flex gap-2 overflow-x-auto">
-                {(product.images ?? []).slice(0, 5).map((img, i) => (
-                  <button key={i} onClick={() => setActiveImg(i)} className={`h-14 w-14 shrink-0 overflow-hidden rounded border ${i === activeImg ? "border-[#f68b1e] ring-1 ring-[#f68b1e]" : "border-black/10"}`}>
-                    <img src={img} alt="" className="h-full w-full object-cover" />
-                  </button>
-                ))}
-                {(!product.images || product.images.length === 0) && <div className="h-14 w-14 rounded border border-dashed grid place-items-center text-xs text-muted-foreground">No</div>}
-              </div>
-              <div className="mt-4 border-t pt-3">
-                <div className="text-xs font-bold tracking-wide">SHARE THIS PRODUCT</div>
-                <div className="mt-2 flex gap-2">
-                  <a href={`https://wa.me/?text=${encodeURIComponent(origin + "/product/" + product.id)}`} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-full border hover:bg-muted">W</a>
-                  <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(origin + "/product/" + product.id)}`} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-full border hover:bg-muted">f</a>
-                  <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(origin + "/product/" + product.id)}`} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-full border hover:bg-muted">𝕏</a>
-                </div>
-              </div>
-            </div>
-
-            {/* CENTER — details card (JUMIA style) */}
-            <div className="bg-white rounded-lg border border-black/5 p-4">
-              <div className="inline-flex rounded bg-[#e8f0fe] text-[#1a73e8] text-[10px] font-bold tracking-widest px-2 py-1">REFURBISHED</div>
-              <h1 className="mt-2 text-[18px] sm:text-[20px] leading-tight font-normal text-[#313133]">{product.name}</h1>
-
-              {/* Flash sales bar */}
-              <div className="mt-3 flex items-center justify-between rounded bg-[#c41e3a] px-3 py-2 text-white text-xs">
-                <span className="inline-flex items-center gap-1 font-bold"><span className="bg-white text-[#c41e3a] rounded-full h-5 w-5 grid place-items-center">⚡</span> Flash Sales</span>
-                <span className="font-mono">Time Left: {String(timeLeft.h).padStart(2, "0")}h : {String(timeLeft.m).padStart(2, "0")}m : {String(timeLeft.s).padStart(2, "0")}s</span>
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-end gap-2">
-                <div className="text-[24px] font-bold text-[#313133]">₦ {Number(product.price).toLocaleString()}</div>
-                <div className="text-sm line-through text-muted-foreground">₦ {oldPrice.toLocaleString()}</div>
-                <div className="rounded bg-[#fef3e2] text-[#f68b1e] text-xs font-bold px-1.5 py-0.5">-{discount}%</div>
-              </div>
-
-              <div className="mt-2">
-                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-[#f68b1e]" style={{ width: `${stockPct}%` }} />
-                </div>
-                <div className="mt-1 text-xs text-muted-foreground">{product.stock} items in stock</div>
-              </div>
-
-              <div className="mt-2 text-xs">+ shipping from <span className="font-bold">₦ 1,000</span> to {locArea.split("(")[0].trim()}</div>
-
-              <div className="mt-2 flex items-center gap-1 text-xs">
-                <span className="text-[#f68b1e]">★★★★☆</span> <a href="#reviews" className="text-[#264996] hover:underline">(36 verified ratings)</a>
-              </div>
-
-              <div className="mt-4">
-                <div className="text-xs font-bold">VARIATION AVAILABLE</div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <button className="rounded border border-[#f68b1e] bg-[#fef3e2] px-3 py-1.5 text-xs font-medium text-[#f68b1e]">{product.name.split(" ").slice(0, 3).join(" ")} — ₦{Number(product.price).toLocaleString()}</button>
-                  <button className="rounded border border-black/10 px-3 py-1.5 text-xs hover:border-black/20">More variants</button>
-                </div>
-              </div>
-
-              {/* Qty + Add */}
-              <div className="mt-5 flex gap-2">
-                <div className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-1">
-                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-8 w-8 place-items-center rounded-full hover:bg-muted">−</button>
-                  <span className="w-6 text-center text-sm font-bold">{qty}</span>
-                  <button onClick={() => setQty((q) => q + 1)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-muted">+</button>
-                </div>
-                {inCart ? (
-                  <Button asChild className="flex-1 rounded bg-[#f68b1e] hover:bg-[#e57f1a] text-white"><Link to="/cart">Go to cart ({inCart.quantity})</Link></Button>
-                ) : (
-                  <Button onClick={onAdd} disabled={product.stock <= 0} className="flex-1 rounded bg-[#f68b1e] hover:bg-[#e57f1a] text-white">
-                    <ShoppingBag className="mr-2 h-4 w-4" /> {product.stock <= 0 ? "Sold out" : "Add to cart"}
-                  </Button>
-                )}
-              </div>
-
-              {whatsapp ? (
-                <a href={buildWhatsAppLink({ phone: whatsapp, productName: product.name, storeSlug: seller.slug })} target="_blank" rel="noreferrer" className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded bg-[#25D366] py-2.5 text-sm font-bold text-white hover:opacity-95">
-                  <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
-                </a>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_380px] xl:grid-cols-[420px_1fr_320px]">
+          {/* Image card */}
+          <div className="h-fit rounded-3xl border border-border bg-card p-3 shadow-sm">
+            <div className="relative aspect-square overflow-hidden rounded-2xl bg-[oklch(0.95_0.02_85)]">
+              <span className="absolute left-3 top-3 z-10 rounded-full bg-[var(--brand-orange)] px-2.5 py-1 text-[11px] font-bold text-white shadow">
+                -{discount}%
+              </span>
+              <button
+                onClick={() => setWish(!wish)}
+                aria-label="Save to wishlist"
+                className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white shadow transition hover:scale-105"
+              >
+                <span className={wish ? "text-[var(--brand-orange)]" : "text-muted-foreground"}>♡</span>
+              </button>
+              {product.images?.[activeImg] ? (
+                <img src={product.images[activeImg]} alt={product.name} className="h-full w-full object-cover" fetchPriority="high" />
               ) : (
-                <Link to="/store/$slug" params={{ slug: seller.slug }} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded border py-2.5 text-sm font-medium hover:bg-muted">
-                  <Store className="h-4 w-4" /> Visit {seller.business_name}
-                </Link>
+                <div className="grid h-full place-items-center text-muted-foreground">No image</div>
               )}
+            </div>
+            <div className="mt-3 flex gap-2 overflow-x-auto">
+              {(product.images ?? []).slice(0, 5).map((img, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveImg(i)}
+                  className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 ${i === activeImg ? "border-[var(--brand-green)]" : "border-transparent"}`}
+                >
+                  <img src={img} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 border-t border-border pt-3">
+              <div className="text-xs font-bold tracking-wide text-[var(--brand-green-deep)]">SHARE THIS PRODUCT</div>
+              <div className="mt-2 flex gap-2">
+                <a href={`https://wa.me/?text=${encodeURIComponent(origin + "/product/" + product.id)}`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp" className="grid h-9 w-9 place-items-center rounded-full border border-border font-semibold transition hover:bg-muted">W</a>
+                <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(origin + "/product/" + product.id)}`} target="_blank" rel="noreferrer" aria-label="Share on Facebook" className="grid h-9 w-9 place-items-center rounded-full border border-border font-semibold transition hover:bg-muted">f</a>
+                <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(origin + "/product/" + product.id)}`} target="_blank" rel="noreferrer" aria-label="Share on X" className="grid h-9 w-9 place-items-center rounded-full border border-border font-semibold transition hover:bg-muted">𝕏</a>
+              </div>
+            </div>
+          </div>
 
-              {product.description && <p className="mt-4 text-sm leading-relaxed text-[#313133] whitespace-pre-wrap">{product.description}</p>}
+          {/* Details card */}
+          <div className="h-fit rounded-3xl border border-border bg-card p-5 shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-green-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+            </span>
+            <h1 className="mt-3 font-serif text-2xl leading-tight text-[var(--brand-green-deep)]">{product.name}</h1>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Sold by{" "}
+              <Link to="/store/$slug" params={{ slug: seller.slug }} className="font-semibold text-[var(--brand-green)] hover:underline">
+                {seller.business_name}
+              </Link>
+              {product.category ? ` • ${product.category}` : ""}
+            </p>
+
+            {/* Best deal bar */}
+            <div
+              className="mt-4 flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm text-white"
+              style={{ background: "linear-gradient(120deg, var(--brand-green-deep), var(--brand-green))" }}
+            >
+              <span className="font-bold">🔥 Best deal</span>
+              <span className="font-mono text-xs">
+                Ends in {String(timeLeft.h).padStart(2, "0")}:{String(timeLeft.m).padStart(2, "0")}:{String(timeLeft.s).padStart(2, "0")}
+              </span>
             </div>
 
-            {/* RIGHT — Delivery & Returns (JUMIA style) */}
-            <div className="bg-white rounded-lg border border-black/5 p-4 h-fit lg:sticky lg:top-[72px]">
-              <div className="text-xs font-bold tracking-wide">DELIVERY & RETURNS</div>
-              <div className="mt-3 rounded border border-[#ffdabf] bg-[#fff8f0] p-2 text-xs leading-tight">
-                <div className="font-bold text-[#f68b1e]">JFTStores EXPRESS</div>
-                <div className="text-muted-foreground">The BEST products, delivered fast. Now <span className="font-bold">PAY on DELIVERY</span>, Cash or Bank Transfer Anywhere, Zero Wahala!</div>
-                <a href="#" className="text-[#264996] hover:underline">Details</a>
+            <div className="mt-4 flex flex-wrap items-end gap-2.5">
+              <div className="text-3xl font-bold text-[var(--brand-green-deep)]">₦{Number(product.price).toLocaleString()}</div>
+              <div className="pb-1 text-base text-muted-foreground line-through">₦{oldPrice.toLocaleString()}</div>
+              <div className="mb-1 rounded-full bg-[var(--brand-orange)] px-2 py-0.5 text-xs font-bold text-white">-{discount}%</div>
+            </div>
+
+            <div className="mt-3">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-[var(--brand-orange)]" style={{ width: `${stockPct}%` }} />
+              </div>
+              <div className="mt-1.5 text-xs font-medium text-muted-foreground">
+                {product.stock > 0 ? `${product.stock} items in stock — order soon` : "Sold out"}
+              </div>
+            </div>
+
+            <div className="mt-2 text-xs text-muted-foreground">
+              + shipping from <span className="font-bold text-foreground">₦1,000</span> to {locArea.split("(")[0].trim()}
+            </div>
+
+            <div className="mt-4">
+              <div className="text-xs font-bold tracking-wide text-[var(--brand-green-deep)]">VARIATION AVAILABLE</div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button className="rounded-full border border-[var(--brand-green)] bg-[oklch(0.95_0.03_150)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-green-deep)]">
+                  {product.name.split(" ").slice(0, 3).join(" ")} — ₦{Number(product.price).toLocaleString()}
+                </button>
+                <button className="rounded-full border border-border px-3.5 py-1.5 text-xs font-medium transition hover:border-[var(--brand-green)]">
+                  More variants
+                </button>
+              </div>
+            </div>
+
+            {/* Qty + Add */}
+            <div className="mt-5 flex gap-2.5">
+              <div className="flex items-center gap-1 rounded-full border border-border bg-card px-1">
+                <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity" className="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-muted">−</button>
+                <span className="w-6 text-center text-sm font-bold">{qty}</span>
+                <button onClick={() => setQty((q) => q + 1)} aria-label="Increase quantity" className="grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-muted">+</button>
+              </div>
+              {inCart ? (
+                <Button asChild className="h-11 flex-1 rounded-full bg-[var(--brand-orange)] font-semibold text-white shadow-md shadow-orange-950/20 hover:bg-[oklch(0.62_0.19_45)]">
+                  <Link to="/cart">Go to cart ({inCart.quantity})</Link>
+                </Button>
+              ) : (
+                <Button
+                  onClick={onAdd}
+                  disabled={product.stock <= 0}
+                  className="h-11 flex-1 rounded-full bg-[var(--brand-green)] font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)]"
+                >
+                  <ShoppingBag className="mr-2 h-4 w-4" /> {product.stock <= 0 ? "Sold out" : "Add to cart"}
+                </Button>
+              )}
+            </div>
+
+            {whatsapp ? (
+              <a
+                href={buildWhatsAppLink({ phone: whatsapp, productName: product.name, storeSlug: seller.slug })}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2.5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold text-white shadow-md transition hover:opacity-95"
+              >
+                <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
+              </a>
+            ) : (
+              <Link
+                to="/store/$slug"
+                params={{ slug: seller.slug }}
+                className="mt-2.5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--brand-green)] text-sm font-semibold text-[var(--brand-green-deep)] transition hover:bg-[oklch(0.95_0.03_150)]"
+              >
+                <Store className="h-4 w-4" /> Visit {seller.business_name}
+              </Link>
+            )}
+
+            {product.description && (
+              <div className="mt-5 border-t border-border pt-4">
+                <h2 className="font-serif text-lg text-[var(--brand-green-deep)]">About this product</h2>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-foreground/80">{product.description}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Delivery & seller */}
+          <div className="h-fit space-y-4 lg:sticky lg:top-24">
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+              <div className="text-xs font-bold tracking-wide text-[var(--brand-green-deep)]">DELIVERY &amp; RETURNS</div>
+              <div className="mt-3 space-y-3 text-sm">
+                <p className="flex gap-2.5">
+                  <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-green)]" />
+                  <span>Fast delivery — pay on delivery, cash or bank transfer. Zero wahala.</span>
+                </p>
+                <p className="flex gap-2.5">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-green)]" />
+                  <span>Secure payments through JFT Stores checkout.</span>
+                </p>
+                <p className="flex gap-2.5">
+                  <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-green)]" />
+                  <span>Easy returns if the item is not as described.</span>
+                </p>
               </div>
 
-              <div className="mt-4 text-xs font-bold">Choose your location</div>
+              <div className="mt-4 text-xs font-bold text-[var(--brand-green-deep)]">Choose your location</div>
               <div className="mt-2 space-y-2">
-                <select value={locLagos} onChange={(e) => setLocLagos(e.target.value)} className="w-full rounded border border-black/15 bg-white px-3 py-2.5 text-sm">
+                <select value={locLagos} onChange={(e) => setLocLagos(e.target.value)} className="w-full rounded-full border border-border bg-card px-4 py-2.5 text-sm">
                   <option>Lagos</option>
                   <option>Abuja</option>
                   <option>Port Harcourt</option>
                   <option>Ibadan</option>
                 </select>
-                <select value={locArea} onChange={(e) => setLocArea(e.target.value)} className="w-full rounded border border-black/15 bg-white px-3 py-2.5 text-sm">
+                <select value={locArea} onChange={(e) => setLocArea(e.target.value)} className="w-full rounded-full border border-border bg-card px-4 py-2.5 text-sm">
                   <option>LEKKI-AJAH (SANGOTEDO)</option>
                   <option>IKEJA</option>
                   <option>YABA</option>
                   <option>VICTORIA ISLAND</option>
                 </select>
               </div>
-
-              <div className="mt-4 flex gap-3 rounded border border-black/5 p-3">
-                <div className="grid h-8 w-8 place-items-center rounded border bg-white">🏪</div>
-                <div className="text-xs leading-tight">
-                  <div className="flex items-center gap-2 font-bold">Pickup Station <a href="#" className="text-[#264996] font-normal hover:underline">Details</a></div>
-                  <div>Delivery Fees <span className="font-bold">₦ 1,000</span></div>
-                  <div className="text-muted-foreground">Ready for pickup between 03 September and 04 September</div>
-                </div>
-              </div>
-
-              {/* Seller trust */}
-              <div className="mt-4 rounded border border-black/5 p-3 flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-muted">
-                  {seller.logo_url ? <img src={seller.logo_url} alt={seller.business_name} className="h-full w-full object-cover" /> : <span className="font-serif">{seller.business_name[0]}</span>}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold truncate">{seller.business_name}</div>
-                  <div className="text-xs text-muted-foreground">Verified • {seller.category ?? "Seller"}</div>
-                </div>
-                <Link to="/store/$slug" params={{ slug: seller.slug }} className="text-xs text-[#264996] hover:underline">Visit store</Link>
-              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Delivery fee <span className="font-bold text-foreground">₦1,000</span> • Ready for pickup in 1–3 days
+              </p>
             </div>
+
+            {/* Seller card */}
+            <Link
+              to="/store/$slug"
+              params={{ slug: seller.slug }}
+              className="group block overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <div
+                className="flex items-center gap-3 px-4 py-3.5 text-white"
+                style={{ background: "linear-gradient(120deg, var(--brand-green-deep), var(--brand-green))" }}
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/15 font-serif text-lg font-bold ring-1 ring-white/40">
+                  {seller.logo_url ? <img src={seller.logo_url} alt="" className="h-full w-full object-cover" /> : seller.business_name[0]}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[15px] font-bold">{seller.business_name}</span>
+                  <span className="block truncate text-xs text-white/85">Verified seller{seller.category ? ` • ${seller.category}` : ""}</span>
+                </span>
+              </div>
+              <span className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-[var(--brand-green-deep)]">
+                Visit Store
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--brand-green)] text-white transition group-hover:bg-[var(--brand-green-deep)]">→</span>
+              </span>
+            </Link>
           </div>
-
-          {/* Related — keeps crawl graph, not in Jumia image but useful */}
-          {related.length > 0 && (
-            <div className="mt-4 bg-white rounded-lg border border-black/5 p-4">
-              <h2 className="font-bold text-sm">More from {seller.business_name}</h2>
-              <div className="mt-3 grid gap-3 grid-cols-2 sm:grid-cols-4">
-                {related.map((r) => (
-                  <Link key={r.id} to="/product/$id" params={{ id: r.id! }} className="group overflow-hidden rounded border border-black/5 hover:shadow">
-                    <div className="aspect-square bg-muted" style={r.images?.[0] ? { backgroundImage: `url(${r.images[0]})`, backgroundSize: "cover" } : undefined} />
-                    <div className="p-2">
-                      <div className="truncate text-xs">{r.name}</div>
-                      <div className="text-sm font-bold">₦{Number(r.price).toLocaleString()}</div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
+
+        {/* Related */}
+        {related.length > 0 && (
+          <section className="mt-8 pb-10">
+            <h2 className="font-serif text-[19px] leading-none text-[var(--brand-green-deep)] sm:text-2xl">
+              More from {seller.business_name}
+            </h2>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+              {related.map((r) => (
+                <Link
+                  key={r.id}
+                  to="/product/$id"
+                  params={{ id: r.id! }}
+                  className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:rounded-3xl"
+                >
+                  <div
+                    className="aspect-[4/3] bg-[oklch(0.95_0.02_85)]"
+                    style={r.images?.[0] ? { backgroundImage: `url(${r.images[0]})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+                  />
+                  <div className="p-3">
+                    <div className="line-clamp-1 text-xs font-semibold">{r.name}</div>
+                    <div className="mt-0.5 text-sm font-bold text-[var(--brand-green-deep)]">₦{Number(r.price).toLocaleString()}</div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </PageShell>
   );
