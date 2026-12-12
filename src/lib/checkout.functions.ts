@@ -84,7 +84,7 @@ async function resolveVerifiedItems(
  */
 export const computeVerifiedTotal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ items: z.array(cartItemSchema).min(1).max(200) }).parse(d))
+  .validator((d: unknown) => z.object({ items: z.array(cartItemSchema).min(1).max(200) }).parse(d))
   .handler(async ({ data, context }) => {
     const { total } = await resolveVerifiedItems(context.userId, data.items);
     return { total };
@@ -92,7 +92,7 @@ export const computeVerifiedTotal = createServerFn({ method: "POST" })
 
 export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => verifySchema.parse(d))
+  .validator((d: unknown) => verifySchema.parse(d))
   .handler(async ({ data, context }) => {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) throw new Error("Payment provider not configured");
@@ -183,7 +183,7 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
 
 export const getOrderSummary = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { orderId: string }) => z.object({ orderId: z.string().uuid() }).parse(d))
+  .validator((d: { orderId: string }) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order, error } = await supabaseAdmin

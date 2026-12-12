@@ -12,7 +12,7 @@ function clean(s: string, max = 2000) {
 
 export const openConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ sellerId: uuid, productId: uuid.optional() }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -54,7 +54,7 @@ export const openConversation = createServerFn({ method: "POST" })
 
 export const sendMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ conversationId: uuid, content: z.string().min(1).max(2000) }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -109,7 +109,7 @@ export const sendMessage = createServerFn({ method: "POST" })
 
 export const sendOffer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({
       conversationId: uuid,
       productId: uuid,
@@ -170,7 +170,7 @@ export const sendOffer = createServerFn({ method: "POST" })
 
 export const respondToOffer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({
       negotiationId: uuid,
       accept: z.boolean(),
@@ -234,7 +234,7 @@ export const listMyActiveNegotiations = createServerFn({ method: "POST" })
 
 export const listMessages = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
+  .validator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const { data: msgs } = await sb
@@ -247,7 +247,7 @@ export const listMessages = createServerFn({ method: "POST" })
 
 export const getConversationHeader = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
+  .validator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const { data: conv } = await sb
@@ -307,7 +307,7 @@ export const adminListConversations = createServerFn({ method: "POST" })
 
 export const adminGetConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
+  .validator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const { data: isAdmin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
@@ -329,7 +329,7 @@ export const adminGetConversation = createServerFn({ method: "POST" })
 
 export const adminFlagConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({ conversationId: uuid, flagged: z.boolean() }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -396,7 +396,7 @@ export const getUnreadCounts = createServerFn({ method: "POST" })
 // Mark all messages in a conversation as read (except the ones I sent).
 export const markConversationRead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
+  .validator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const { error } = await sb
@@ -413,7 +413,7 @@ export const markConversationRead = createServerFn({ method: "POST" })
 // Allowed transitions: active | negotiating | price_agreed | resolved | closed.
 export const setConversationStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z.object({
       conversationId: uuid,
       status: z.enum(["active", "resolved", "closed"]),
@@ -472,7 +472,7 @@ export const adminGetAttentionCounts = createServerFn({ method: "POST" })
 // Action history: system events (status changes, offer outcomes) for a conversation.
 export const listConversationActivity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
+  .validator((d: unknown) => z.object({ conversationId: uuid }).parse(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
     const { data: rows } = await sb

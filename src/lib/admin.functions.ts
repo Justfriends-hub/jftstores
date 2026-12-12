@@ -28,7 +28,7 @@ async function log(adminId: string, action: string, targetType: string | null, t
 
 export const deleteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(d))
+  .validator((d: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
     if (data.userId === context.userId) throw new Error("Cannot delete yourself");
@@ -41,7 +41,7 @@ export const deleteUser = createServerFn({ method: "POST" })
 
 export const setUserBlocked = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { userId: string; blocked: boolean }) =>
+  .validator((d: { userId: string; blocked: boolean }) =>
     z.object({ userId: z.string().uuid(), blocked: z.boolean() }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -62,7 +62,7 @@ export const setUserBlocked = createServerFn({ method: "POST" })
 
 export const promoteToSeller = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(d))
+  .validator((d: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -76,7 +76,7 @@ export const promoteToSeller = createServerFn({ method: "POST" })
 
 export const setSellerStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { sellerId: string; status: "pending" | "approved" | "suspended" }) =>
+  .validator((d: { sellerId: string; status: "pending" | "approved" | "suspended" }) =>
     z
       .object({
         sellerId: z.string().uuid(),
@@ -102,7 +102,7 @@ export const setSellerStatus = createServerFn({ method: "POST" })
 
 export const updateSeller = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { sellerId: string; patch: { rank?: number; is_featured?: boolean } }) =>
+  .validator((d: { sellerId: string; patch: { rank?: number; is_featured?: boolean } }) =>
     z
       .object({
         sellerId: z.string().uuid(),
