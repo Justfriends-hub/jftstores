@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { MessageCircle, ShoppingBag, ArrowRight, Plus, Minus } from "lucide-react";
+import { MessageCircle, ShoppingBag, ArrowRight, Plus, Minus, BadgeCheck, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
@@ -211,91 +211,105 @@ function StorePage() {
   return (
     <PageShell>
       <div className="store-theme" style={themeStyle}>
-        {/* Themed banner */}
-        <section
-          className="relative"
-          style={{
-            background: seller.banner_url
-              ? `linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.45)), url(${seller.banner_url}) center/cover`
-              : `linear-gradient(135deg, ${theme.primary ?? "#13315c"}, ${theme.accent ?? "#1e6091"})`,
-            color: seller.banner_url ? "#fff" : (theme.bg ?? "#fff"),
-          }}
-        >
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <div className="flex items-end gap-5">
-              <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white/90 shadow-lg ring-1 ring-black/5">
-                {seller.logo_url ? (
-                  <img src={seller.logo_url} alt={seller.business_name} className="h-full w-full object-cover" />
-                ) : (
-                  <span className="font-serif text-2xl text-black/80">{seller.business_name[0]}</span>
-                )}
+        {/* Store banner — exact JFT design */}
+        <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
+          <div className="ankara-pattern relative overflow-hidden rounded-[2rem] text-white shadow-md">
+            {seller.banner_url && (
+              <>
+                <img src={seller.banner_url} alt="" className="absolute inset-0 h-full w-full object-cover object-[75%_20%] opacity-45" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-green-deep)] via-[var(--brand-green-deep)]/85 to-transparent" />
+              </>
+            )}
+            <div className="relative px-5 py-6 sm:px-10 sm:py-10">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+              </span>
+              <div className="mt-4 flex items-center gap-4">
+                <span className="grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-2xl bg-white/15 font-serif text-[28px] font-bold ring-1 ring-white/40 sm:h-24 sm:w-24 sm:text-4xl">
+                  {seller.logo_url ? (
+                    <img src={seller.logo_url} alt={seller.business_name} className="h-full w-full object-cover" />
+                  ) : (
+                    seller.business_name[0]
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <h1 className="flex items-center gap-1.5 font-serif text-[34px] leading-tight sm:text-5xl">
+                    <span className="truncate">{seller.business_name}</span>
+                    <BadgeCheck className="h-6 w-6 shrink-0 fill-sky-500 text-white" />
+                  </h1>
+                  {seller.category && <div className="mt-0.5 text-sm text-white/85">{seller.category}</div>}
+                </div>
               </div>
-              <div className="min-w-0">
-                <h1
-                  className="font-serif text-3xl leading-tight drop-shadow-sm sm:text-5xl"
-                  style={{ fontFamily: theme.fontHead ? `'${theme.fontHead}', serif` : undefined }}
+              {seller.description && (
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/90 sm:text-base">{seller.description}</p>
+              )}
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                {whatsapp && (
+                  <a
+                    href={buildWhatsAppLink({ phone: whatsapp, storeSlug: seller.slug })}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-bold text-white shadow-md transition hover:opacity-95"
+                  >
+                    <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
+                  </a>
+                )}
+                <Link
+                  to="/stores"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/20"
                 >
-                  {seller.business_name}
-                </h1>
-                {seller.category && <div className="mt-1 text-sm opacity-90">{seller.category}</div>}
+                  Browse other stores <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
             </div>
-            {seller.description && (
-              <p className="mt-6 max-w-2xl text-sm opacity-95 sm:text-base">{seller.description}</p>
-            )}
-            {whatsapp && (
-              <a
-                href={buildWhatsAppLink({ phone: whatsapp, storeSlug: seller.slug })}
-                target="_blank" rel="noreferrer"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:opacity-95"
-              >
-                <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
-              </a>
-            )}
           </div>
         </section>
 
         {/* Products */}
-        <section
-          className="py-12"
-          style={{ backgroundColor: theme.bg ?? undefined, color: theme.text ?? undefined }}
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2
-              className="mb-6 font-serif text-2xl sm:text-3xl"
-              style={{ fontFamily: theme.fontHead ? `'${theme.fontHead}', serif` : undefined }}
-            >
-              Shop the collection
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+          <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
+            <h2 className="font-serif text-[22px] leading-none text-[var(--brand-green-deep)] sm:text-3xl">
+              Shop the <em className="text-[var(--brand-orange)]">collection</em>
             </h2>
-            {!products ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="h-80 animate-pulse rounded-2xl bg-black/5" />
-                ))}
-              </div>
-            ) : products.length === 0 ? (
-              <EmptyProducts whatsapp={whatsapp ?? null} slug={seller.slug} />
-            ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {products.map((p) => (
-                  <ProductCard key={p.id} product={p} seller={seller} theme={theme} whatsapp={whatsapp ?? null} />
-                ))}
-              </div>
+            {products && products.length > 0 && (
+              <span className="text-xs font-semibold text-muted-foreground">
+                {products.length} {products.length === 1 ? "product" : "products"}
+              </span>
             )}
           </div>
+          {!products ? (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-56 animate-pulse rounded-3xl border border-border bg-muted/40" />
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <EmptyProducts whatsapp={whatsapp ?? null} slug={seller.slug} />
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {products.map((p) => (
+                <ProductCard key={p.id} product={p} seller={seller} theme={theme} whatsapp={whatsapp ?? null} />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Exit ramp */}
-        <section className="border-t" style={{ borderColor: theme.border ?? undefined, backgroundColor: theme.card ?? theme.surface ?? "#fff", color: theme.text ?? undefined }}>
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-12 text-center sm:px-6">
-            <h3 className="font-serif text-xl" style={{ fontFamily: theme.fontHead ? `'${theme.fontHead}', serif` : undefined }}>
-              Discover other stores
+        <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
+          <div className="ankara-pattern overflow-hidden rounded-[2rem] px-6 py-8 text-center text-white shadow-md sm:py-10">
+            <h3 className="font-serif text-2xl">
+              Discover other <em className="text-[var(--brand-orange)]">stores</em>
             </h3>
-            <p className="text-sm" style={{ color: theme.muted ?? undefined }}>
+            <p className="mx-auto mt-2 max-w-md text-sm text-white/85">
               You're inside {seller.business_name}'s world. There's more waiting in the marketplace.
             </p>
-            <Button asChild className="mt-2 rounded-full">
-              <Link to="/stores">Check out other stores <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
+            <Button
+              asChild
+              className="mt-5 h-11 rounded-full bg-[var(--brand-orange)] px-6 font-semibold text-white shadow-md shadow-orange-950/30 hover:bg-[oklch(0.62_0.19_45)]"
+            >
+              <Link to="/stores">
+                Check out other stores <ArrowRight className="ml-1.5 h-4 w-4" />
+              </Link>
             </Button>
           </div>
         </section>
@@ -304,10 +318,12 @@ function StorePage() {
   );
 }
 
-function ProductCard({ product, seller, theme, whatsapp }: { product: Product; seller: Seller; theme: Record<string, string>; whatsapp: string | null }) {
+function ProductCard({ product, seller, whatsapp }: { product: Product; seller: Seller; theme: Record<string, string>; whatsapp: string | null }) {
   const { items, add, setQty } = useCart();
   const inCart = items.find((i) => i.productId === product.id);
-  const [qty, setLocalQty] = useState(1);
+  const [wish, setWish] = useState(false);
+  const oldPrice = Math.round(Number(product.price) * 1.9);
+  const discount = Math.round(((oldPrice - Number(product.price)) / oldPrice) * 100);
 
   const handleAdd = () => {
     add(
@@ -321,44 +337,65 @@ function ProductCard({ product, seller, theme, whatsapp }: { product: Product; s
         price: Number(product.price),
         image: product.images?.[0] ?? null,
       },
-      qty,
+      1,
     );
     toast.success(`${product.name} added to cart`);
   };
 
-  const radius = theme.radius ?? "0.75rem";
-
   return (
-    <div
-      className="store-card overflow-hidden border shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-      style={{ borderRadius: radius }}
-    >
-      <Link to="/product/$id" params={{ id: product.id }} className="block aspect-square w-full bg-black/5 hover:opacity-95"
-        style={product.images?.[0] ? { backgroundImage: `url(${product.images[0]})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
-      />
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <Link to="/product/$id" params={{ id: product.id }} className="truncate text-base font-semibold hover:underline block">{product.name}</Link>
-            {product.category && <div className="text-xs opacity-70">{product.category}</div>}
-          </div>
-          <div className="shrink-0 text-base font-semibold">₦{Number(product.price).toLocaleString()}</div>
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:rounded-3xl">
+      <div className="relative">
+        <Link
+          to="/product/$id"
+          params={{ id: product.id }}
+          className="block aspect-[4/3] w-full bg-[oklch(0.95_0.02_85)]"
+          style={product.images?.[0] ? { backgroundImage: `url(${product.images[0]})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+          aria-label={product.name}
+        />
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--brand-orange)] px-2 py-0.5 text-[11px] font-bold text-white shadow">
+          -{discount}%
+        </span>
+        <button
+          onClick={() => setWish(!wish)}
+          aria-label="Save to wishlist"
+          className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white shadow transition hover:scale-105"
+        >
+          <Heart className={`h-4 w-4 ${wish ? "fill-[var(--brand-orange)] text-[var(--brand-orange)]" : "text-muted-foreground"}`} />
+        </button>
+      </div>
+      <div className="p-3 sm:p-4">
+        <Link to="/product/$id" params={{ id: product.id }} className="line-clamp-1 text-sm font-semibold hover:underline">
+          {product.name}
+        </Link>
+        <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-green)]" />
+          {seller.business_name}
+          {product.category ? ` • ${product.category}` : ""}
+        </p>
+        <div className="mt-1.5 flex items-baseline gap-1.5">
+          <span className="text-base font-bold text-[var(--brand-green-deep)]">₦{Number(product.price).toLocaleString()}</span>
+          <span className="text-xs text-muted-foreground line-through">₦{oldPrice.toLocaleString()}</span>
         </div>
-        {product.description && <p className="mt-2 line-clamp-2 text-xs opacity-80">{product.description}</p>}
+        {product.stock > 0 && product.stock <= 5 && (
+          <div className="mt-1 text-[11px] font-medium text-[var(--brand-orange)]">Only {product.stock} left</div>
+        )}
 
-        <div className="mt-4 flex items-center gap-2">
+        <div className="mt-3 flex items-center gap-2">
           {inCart ? (
-            <div className="flex items-center gap-1 rounded-full border" style={{ borderColor: theme.border ?? undefined }}>
-              <button aria-label={`Decrease quantity of ${product.name}`} onClick={() => setQty(product.id, inCart.quantity - 1)} className="grid h-8 w-8 place-items-center hover:opacity-70"><Minus className="h-3.5 w-3.5" /></button>
-              <span className="w-6 text-center text-sm font-semibold">{inCart.quantity}</span>
-              <button aria-label={`Increase quantity of ${product.name}`} onClick={() => setQty(product.id, inCart.quantity + 1)} className="grid h-8 w-8 place-items-center hover:opacity-70"><Plus className="h-3.5 w-3.5" /></button>
+            <div className="flex flex-1 items-center justify-between rounded-full border border-border px-1">
+              <button aria-label={`Decrease quantity of ${product.name}`} onClick={() => setQty(product.id, inCart.quantity - 1)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-muted">
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+              <span className="text-sm font-bold">{inCart.quantity}</span>
+              <button aria-label={`Increase quantity of ${product.name}`} onClick={() => setQty(product.id, inCart.quantity + 1)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-muted">
+                <Plus className="h-3.5 w-3.5" />
+              </button>
             </div>
           ) : (
             <button
               onClick={handleAdd}
               disabled={product.stock <= 0}
-              className="store-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold transition hover:opacity-90 disabled:opacity-50"
-              style={{ borderRadius: radius }}
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--brand-green)] px-3 text-[13px] font-semibold text-white shadow-md shadow-green-900/20 transition hover:bg-[var(--brand-green-deep)] disabled:opacity-50"
             >
               <ShoppingBag className="h-4 w-4" />
               {product.stock <= 0 ? "Sold out" : "Add to cart"}
@@ -367,8 +404,9 @@ function ProductCard({ product, seller, theme, whatsapp }: { product: Product; s
           {whatsapp && (
             <a
               href={buildWhatsAppLink({ phone: whatsapp, productName: product.name, storeSlug: seller.slug })}
-              target="_blank" rel="noreferrer"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white hover:opacity-95"
+              target="_blank"
+              rel="noreferrer"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#25D366] text-white shadow transition hover:opacity-95"
               aria-label="WhatsApp seller about this product"
               title="Message on WhatsApp"
             >
@@ -376,9 +414,6 @@ function ProductCard({ product, seller, theme, whatsapp }: { product: Product; s
             </a>
           )}
         </div>
-        {product.stock > 0 && product.stock <= 5 && (
-          <div className="mt-2 text-[11px] opacity-75">Only {product.stock} left</div>
-        )}
       </div>
     </div>
   );
@@ -386,9 +421,9 @@ function ProductCard({ product, seller, theme, whatsapp }: { product: Product; s
 
 function EmptyProducts({ whatsapp, slug }: { whatsapp: string | null; slug: string }) {
   return (
-    <div className="rounded-2xl border border-dashed p-10 text-center" style={{ borderColor: "currentColor", opacity: 0.7 }}>
-      <h3 className="font-serif text-xl">No products yet</h3>
-      <p className="mt-2 text-sm opacity-80">The shop is still setting up — check back soon.</p>
+    <div className="rounded-3xl border border-dashed border-border bg-card p-10 text-center shadow-sm">
+      <h3 className="font-serif text-xl text-[var(--brand-green-deep)]">No products yet</h3>
+      <p className="mt-2 text-sm text-muted-foreground">The shop is still setting up — check back soon.</p>
       {whatsapp && (
         <a
           href={buildWhatsAppLink({ phone: whatsapp, storeSlug: slug })}
