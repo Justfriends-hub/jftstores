@@ -1,7 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { LayoutDashboard, Users, Store, ShoppingCart, BarChart3, ArrowLeft, Megaphone, MessageSquare, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Users, Store, ShoppingCart, BarChart3, ArrowLeft, Megaphone, MessageSquare, ShieldCheck, Truck } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -25,6 +25,7 @@ const items = [
   { title: "Orders", url: "/admin/orders", icon: ShoppingCart },
   { title: "Conversations", url: "/admin/conversations", icon: MessageSquare },
   { title: "Reports", url: "/admin/reports", icon: ShieldCheck },
+  { title: "Logistics", url: "/admin/logistics", icon: Truck },
   { title: "Broadcasts", url: "/admin/broadcasts", icon: Megaphone },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
 ];
