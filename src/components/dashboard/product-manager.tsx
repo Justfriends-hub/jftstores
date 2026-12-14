@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { sendPriceDropPush } from "@/lib/price-drop.functions";
+import { displayPrice } from "@/lib/cashback";
 import { Pencil, Trash2, Plus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { optimizedImageUrl, uploadProductImage } from "@/lib/cloudinary";
@@ -97,7 +98,7 @@ export function ProductManager({ sellerId }: { sellerId: string }) {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="font-medium truncate">{p.name}</p>
-                        <p className="text-xs text-muted-foreground">₦{Number(p.price).toLocaleString()} · stock {p.stock}</p>
+                        <p className="text-xs text-muted-foreground">You receive ₦{Number(p.price).toLocaleString()} · buyers see ₦{displayPrice(Number(p.price)).toLocaleString()} · stock {p.stock}</p>
                       </div>
                       <Badge variant={p.is_active ? "default" : "secondary"} className="text-[10px]">
                         {p.is_active ? "active" : "hidden"}
@@ -207,7 +208,7 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
     if (form.description.length > 2000) return toast.error("Description too long");
     const min = minPrice.trim() === "" ? null : parseFloat(minPrice);
     if (min !== null && (!Number.isFinite(min) || min <= 0)) return toast.error("Invalid lowest price");
-    if (min !== null && min >= price) return toast.error("Lowest price must be below the listed price");
+    if (min !== null && min >= price) return toast.error("Lowest amount must be below your price");
 
     setSaving(true);
     const payload = {
@@ -265,8 +266,13 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label>Price (₦) *</Label>
+              <Label>Your price — you receive (₦) *</Label>
               <Input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
+              {parseFloat(form.price) > 0 && (
+                <p className="mt-1 text-[11px] font-semibold text-[var(--brand-green-deep)]">
+                  Buyers see ₦{displayPrice(parseFloat(form.price)).toLocaleString()} — you receive ₦{parseFloat(form.price).toLocaleString()}
+                </p>
+              )}
             </div>
             <div>
               <Label>Stock</Label>
@@ -301,16 +307,16 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
           </div>
           <div className="rounded-xl border border-dashed border-border p-3 space-y-2">
             <div>
-              <Label>Lowest price you'll accept (₦) — optional</Label>
+              <Label>Lowest you'll receive (₦) — optional</Label>
               <Input type="number" step="0.01" min="0" value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)} placeholder="e.g. 12000" />
               <p className="mt-1 text-[11px] text-muted-foreground">
-                Hidden from buyers — only you can see this. Offers at or above it can close automatically.
+                Hidden from buyers — only you can see this. This is the lowest amount YOU receive; buyer offers that give you at least this can close automatically.
               </p>
             </div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={autoAccept} onChange={(e) => setAutoAccept(e.target.checked)} />
-              Auto-accept offers at or above my lowest price
+              Auto-accept offers that give me at least my lowest amount
             </label>
           </div>
           <label className="flex items-center gap-2 text-sm">
