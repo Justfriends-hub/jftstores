@@ -18,6 +18,7 @@ import {
   openConversation,
   markConversationRead,
 } from "@/lib/chat.functions";
+import { ReportIssueButton } from "@/components/report-issue";
 
 type Msg = {
   id: string;
@@ -195,6 +196,7 @@ export function ChatDrawer({
             </div>
           </div>
           <span className="text-[10px] rounded-full bg-muted px-2 py-0.5 capitalize">{header?.status?.replace("_", " ") ?? ""}</span>
+          {!readOnly && (isCustomer || isSeller) && <ReportIssueButton conversationId={conversationId} />}
           <button onClick={onClose} className="rounded-full p-1.5 hover:bg-muted" aria-label="Close chat">
             <X className="h-4 w-4" />
           </button>
