@@ -8,12 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 
-type Theme = {
-  id: string;
-  slug: string;
-  name: string;
-  css_config: Record<string, string>;
-};
+import { ThemePicker, type StoreTheme as Theme } from "@/components/theme-picker";
 
 type SellerRow = {
   id: string;
@@ -131,33 +126,7 @@ export function StoreSettings({ seller, onChange }: { seller: SellerRow; onChang
         <CardContent className="p-5 space-y-4">
           <h3 className="font-serif text-lg">Theme</h3>
           <p className="text-sm text-muted-foreground">Pick the look and feel of your storefront. Customers see this when they visit.</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {themes.map((t) => {
-              const c = t.css_config;
-              const selected = themeId === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setThemeId(t.id)}
-                  className={`text-left rounded-lg border-2 overflow-hidden transition ${selected ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-foreground/30"}`}
-                >
-                  <div className="h-20 flex" style={{ background: c.bg }}>
-                    <div className="flex-1 p-2" style={{ color: c.text }}>
-                      <div className="text-xs font-semibold truncate" style={{ fontFamily: c.fontHead }}>{t.name}</div>
-                      <div className="text-[10px] truncate" style={{ color: c.muted, fontFamily: c.fontBody }}>Body text</div>
-                    </div>
-                    <div className="w-6" style={{ background: c.primary }} />
-                    <div className="w-3" style={{ background: c.accent }} />
-                  </div>
-                  <div className="px-2 py-1.5 text-xs flex items-center justify-between bg-background">
-                    <span>{t.name}</span>
-                    {selected && <span className="text-primary text-[10px]">✓ selected</span>}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          <ThemePicker themes={themes} themeId={themeId} onSelect={setThemeId} />
         </CardContent>
       </Card>
 
