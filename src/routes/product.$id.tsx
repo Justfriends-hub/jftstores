@@ -9,6 +9,7 @@ import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { optimizedImageUrl } from "@/lib/cloudinary";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
+import { PriceDropWatch } from "@/components/price-drop-watch";
 import { toast } from "sonner";
 
 // Single product page — this is the #1 SEO surface for marketplace
@@ -321,6 +322,8 @@ function ProductPage() {
                 <Store className="h-4 w-4" /> Visit {seller.business_name}
               </Link>
             )}
+
+            <PriceDropWatch productId={product.id} price={Number(product.price)} />
 
             {product.description && (
               <div className="mt-5 border-t border-border pt-4">
