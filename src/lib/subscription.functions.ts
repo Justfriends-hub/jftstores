@@ -77,5 +77,17 @@ export const verifySubscriptionPayment = createServerFn({ method: "POST" })
       .eq("id", seller.id);
     if (updErr) throw new Error(updErr.message);
 
+    // Receipt for the owner (bell + email mirror). Best-effort.
+    await supabaseAdmin
+      .from("notifications")
+      .insert({
+        user_id: context.userId,
+        title: "Subscription payment received ✅",
+        body: `${seller.business_name} is covered until ${end.toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric" })}. Your shop stays live for buyers.`,
+        url: "/dashboard",
+        type: "subscription",
+      })
+      .then(undefined, () => {});
+
     return { ok: true, duplicate: false, periodEnd: end.toISOString() };
   });

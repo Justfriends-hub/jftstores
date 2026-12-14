@@ -121,6 +121,12 @@ export const sendBroadcast = createServerFn({ method: "POST" })
       }
     }
 
+    // Emails queue via DB trigger; flush now if Resend is configured.
+    try {
+      const { flushEmailOutbox } = await import("./email.server");
+      await flushEmailOutbox(200);
+    } catch (e) { console.error("email flush failed", e); }
+
     return { ok: true, recipients: userIds.length, broadcastId: br?.id };
   });
 
@@ -147,4 +153,25 @@ export const markAllNotificationsRead = createServerFn({ method: "POST" })
       .eq("user_id", context.userId)
       .eq("is_read", false);
     return { ok: true };
+  });
+
+export const getEmailNotificationPref = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("profiles").select("email_notifications" as never)
+      .eq("id", context.userId).maybeSingle();
+    return { enabled: (data as { email_notifications?: boolean } | null)?.email_notifications ?? true };
+  });
+
+export const setEmailNotificationPref = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: { enabled: boolean }) => z.object({ enabled: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("profiles")
+      .update({ email_notifications: data.enabled } as never)
+      .eq("id", context.userId);
+    return { ok: true, enabled: data.enabled };
   });

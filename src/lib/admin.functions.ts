@@ -87,12 +87,42 @@ export const setSellerStatus = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: seller } = await supabaseAdmin
+      .from("sellers")
+      .select("user_id, business_name, slug, status")
+      .eq("id", data.sellerId)
+      .maybeSingle();
     const { error } = await supabaseAdmin
       .from("sellers")
       .update({ status: data.status })
       .eq("id", data.sellerId);
     if (error) throw new Error(error.message);
     await log(context.userId, `seller_${data.status}`, "seller", data.sellerId);
+    // Tell the shop owner (bell + email mirror). Best-effort, only on change.
+    if (seller?.user_id && seller.status !== data.status) {
+      const copy =
+        data.status === "approved"
+          ? {
+              title: "Your store is approved 🎉",
+              body: `${seller.business_name} is now live on JFT Stores — buyers can see your store and products. Share your store link: https://jftstores.shop/store/${seller.slug}`,
+              url: "/dashboard",
+            }
+          : data.status === "suspended"
+            ? {
+                title: "Your store was suspended",
+                body: `${seller.business_name} is not visible to buyers right now. Contact JFT Stores support from the Help page.`,
+                url: "/help",
+              }
+            : {
+                title: "Your store is back in review",
+                body: `${seller.business_name} is pending review again — buyers cannot see it until it is approved. You can keep adding products in your dashboard.`,
+                url: "/dashboard",
+              };
+      await supabaseAdmin
+        .from("notifications")
+        .insert({ user_id: seller.user_id, ...copy, type: "store" })
+        .then(undefined, () => {});
+    }
     // Approve/suspend changes which storefronts are public: refresh the sitemap now.
     const { revalidateSitemap } = await import("@/lib/sitemap-revalidate.server");
     await revalidateSitemap(["https://jftstores.shop", "https://jftstores.lovable.app"]).catch(() => {});

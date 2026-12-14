@@ -119,11 +119,34 @@ export const adminUpdateReport = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId, context.supabase as never);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: before } = await supabaseAdmin
+      .from("reports")
+      .select("reporter_id, status")
+      .eq("id", data.reportId)
+      .maybeSingle();
     const { error } = await supabaseAdmin
       .from("reports")
       .update({ status: data.status, admin_note: data.adminNote ? clean(data.adminNote) : null, updated_at: new Date().toISOString() })
       .eq("id", data.reportId);
     if (error) throw new Error(error.message);
+    // Tell the reporter (bell + email mirror). Best-effort, only on change.
+    if (before?.reporter_id && before.status !== data.status && data.status !== "open") {
+      await supabaseAdmin
+        .from("notifications")
+        .insert({
+          user_id: before.reporter_id,
+          title: `Your report is ${data.status}`,
+          body:
+            data.status === "resolved"
+              ? "JFT Stores has resolved the issue you reported. Thank you for telling us."
+              : data.status === "reviewing"
+                ? "JFT Stores is reviewing the issue you reported. We will update you here."
+                : "JFT Stores has closed the report you sent. If the problem continues, report it again from the chat or order.",
+          url: "/account",
+          type: "report",
+        })
+        .then(undefined, () => {});
+    }
     await supabaseAdmin.from("admin_logs").insert({
       admin_id: context.userId,
       action: `report_${data.status}`,
