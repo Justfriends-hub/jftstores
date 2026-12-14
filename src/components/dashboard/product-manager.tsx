@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Pencil, Trash2, Plus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { optimizedImageUrl, uploadProductImage } from "@/lib/cloudinary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -88,7 +89,7 @@ export function ProductManager({ sellerId }: { sellerId: string }) {
               <Card>
                 <CardContent className="p-4 flex gap-3">
                   <div className="h-16 w-16 rounded-md bg-muted overflow-hidden flex-shrink-0">
-                    {p.images?.[0] && <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover" />}
+                    {p.images?.[0] && <img src={optimizedImageUrl(p.images[0], 200)} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
@@ -150,9 +151,27 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
     is_active: product?.is_active ?? true,
   });
   const [images, setImages] = useState<string[]>(product?.images ?? []);
+  // Hidden negotiation floor: only the seller ever sees this (RLS + server).
+  const [minPrice, setMinPrice] = useState("");
+  const [autoAccept, setAutoAccept] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!product) return;
+    void (async () => {
+      const { data } = await supabase
+        .from("product_offer_settings")
+        .select("min_price, auto_accept")
+        .eq("product_id", product.id)
+        .maybeSingle();
+      if (data) {
+        setMinPrice(String(data.min_price));
+        setAutoAccept(data.auto_accept);
+      }
+    })();
+  }, [product]);
 
   async function uploadFiles(files: FileList) {
     setUploading(true);
@@ -161,14 +180,14 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
       if (!ALLOWED.includes(f.type)) { toast.error(`${f.name}: must be jpg/png/webp`); continue; }
       if (f.size > MAX) { toast.error(`${f.name}: max 5MB`); continue; }
       const { data: userData } = await supabase.auth.getUser();
-      const uid = userData.user?.id;
-      if (!uid) { toast.error("Not signed in"); continue; }
-      const ext = f.name.split(".").pop() || "jpg";
-      const path = `${uid}/${sellerId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from("product-images").upload(path, f);
-      if (error) { toast.error(error.message); continue; }
-      const { data } = supabase.storage.from("product-images").getPublicUrl(path);
-      uploaded.push(data.publicUrl);
+      if (!userData.user?.id) { toast.error("Not signed in"); continue; }
+      try {
+        // Every new goods photo goes to Cloudinary, not Supabase storage.
+        uploaded.push(await uploadProductImage(f));
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Image upload failed");
+        continue;
+      }
     }
     setImages((prev) => [...prev, ...uploaded]);
     setUploading(false);
@@ -183,6 +202,9 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
     if (!Number.isFinite(price) || price < 0) return toast.error("Invalid price");
     if (!Number.isInteger(stock) || stock < 0) return toast.error("Invalid stock");
     if (form.description.length > 2000) return toast.error("Description too long");
+    const min = minPrice.trim() === "" ? null : parseFloat(minPrice);
+    if (min !== null && (!Number.isFinite(min) || min <= 0)) return toast.error("Invalid lowest price");
+    if (min !== null && min >= price) return toast.error("Lowest price must be below the listed price");
 
     setSaving(true);
     const payload = {
@@ -195,11 +217,23 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
       is_active: form.is_active,
       images,
     };
-    const { error } = product
-      ? await supabase.from("products").update(payload).eq("id", product.id)
-      : await supabase.from("products").insert(payload);
+    const { data: saved, error } = product
+      ? await supabase.from("products").update(payload).eq("id", product.id).select("id").single()
+      : await supabase.from("products").insert(payload).select("id").single();
+    if (error || !saved) { setSaving(false); return toast.error(error?.message ?? "Save failed"); }
+
+    // Hidden floor: upsert when set, remove when cleared.
+    const offerError = min === null
+      ? (await supabase.from("product_offer_settings").delete().eq("product_id", saved.id)).error
+      : (await supabase.from("product_offer_settings").upsert({
+          product_id: saved.id,
+          seller_id: sellerId,
+          min_price: min,
+          auto_accept: autoAccept,
+          updated_at: new Date().toISOString(),
+        })).error;
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (offerError) return toast.error(`Product saved, but lowest price failed: ${offerError.message}`);
     toast.success(product ? "Updated" : "Created");
     onSaved();
   }
@@ -238,7 +272,7 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
             <div className="mt-2 flex flex-wrap gap-2">
               {images.map((url, i) => (
                 <div key={url} className="relative h-20 w-20 rounded-md overflow-hidden border">
-                  <img src={url} alt="" className="h-full w-full object-cover" />
+                  <img src={optimizedImageUrl(url, 200)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <button type="button" onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
                     className="absolute top-0.5 right-0.5 bg-background/80 rounded-full p-0.5">
                     <X className="h-3 w-3" />
@@ -254,6 +288,20 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
             </div>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden"
               onChange={(e) => e.target.files && uploadFiles(e.target.files)} />
+          </div>
+          <div className="rounded-xl border border-dashed border-border p-3 space-y-2">
+            <div>
+              <Label>Lowest price you'll accept (₦) — optional</Label>
+              <Input type="number" step="0.01" min="0" value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)} placeholder="e.g. 12000" />
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Hidden from buyers — only you can see this. Offers at or above it can close automatically.
+              </p>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={autoAccept} onChange={(e) => setAutoAccept(e.target.checked)} />
+              Auto-accept offers at or above my lowest price
+            </label>
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={form.is_active} onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))} />
