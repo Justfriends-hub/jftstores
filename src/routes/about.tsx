@@ -4,8 +4,8 @@ import { TrustPage } from "@/components/trust-page";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — JFT STORES — MARKETPLACE" },
-      { name: "description", content: "JFT Stores is a marketplace for independent store owners in Nigeria. Many stores, one cart — shop small, live warm." },
+      { title: "About JFT Stores — Negotiate the Price, Pay Protected" },
+      { name: "description", content: "Negotiate the price with sellers, then pay protected on JFT Stores. Shop independent Nigerian stores in one cart — Port Harcourt delivery, Paystack checkout and buyer protection on every order paid on JFT." },
     ],
   }),
   component: AboutPage,
@@ -16,23 +16,24 @@ function AboutPage() {
     <TrustPage
       title="About"
       accent="JFT Stores"
-      intro="Many stores, one cart. Shop small. Live warm."
+      intro="Negotiate the price. Pay protected. Many stores, one cart — shop small, live warm."
     >
       <div>
         <h2>What JFT Stores is</h2>
         <p>
-          JFT Stores is a marketplace built for independent store owners — the people already
-          selling on WhatsApp and Instagram who deserve a proper shopfront. Every seller gets a
-          free store, buyers can message them on WhatsApp, negotiate a price, and check out from
-          many stores in one cart.
+          First: you can negotiate. JFT Stores is the Nigerian marketplace where buyers make
+          sellers an offer and agree a price before paying — and when you pay through the
+          website, your order is protected. It is built for independent store owners — the
+          people already selling on WhatsApp and Instagram who deserve a proper shopfront.
+          Every seller gets their own store, and buyers check out from many stores in one cart.
         </p>
       </div>
       <div>
         <h2>How it works</h2>
         <ul>
+          <li>Negotiate the price: make the seller an offer right here on JFT.</li>
+          <li>Pay protected through the website with Paystack — card, transfer or USSD. Your order is recorded and covered by buyer protection: report a problem and admin reviews it with the full conversation.</li>
           <li>Browse live stores and add products from different shops to one cart.</li>
-          <li>Chat with the seller on WhatsApp, or negotiate the price right here.</li>
-          <li>Pay securely with Paystack — card, transfer or USSD.</li>
           <li>The seller confirms your order and arranges delivery with you.</li>
         </ul>
       </div>

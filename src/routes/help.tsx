@@ -4,8 +4,8 @@ import { TrustPage } from "@/components/trust-page";
 export const Route = createFileRoute("/help")({
   head: () => ({
     meta: [
-      { title: "Help — JFT STORES — MARKETPLACE" },
-      { name: "description", content: "Help with buying, selling, payments, negotiation and delivery on JFT Stores." },
+      { title: "Help — Negotiating & Protected Payment | JFT Stores" },
+      { name: "description", content: "How to negotiate the price on JFT Stores, how protected payment and buyer protection work when you pay on the website, plus selling and delivery help." },
     ],
   }),
   component: HelpPage,
@@ -19,18 +19,28 @@ function HelpPage() {
       intro="Quick answers for buyers and sellers."
     >
       <div>
-        <h2>How do I buy?</h2>
+        <h2>Can I negotiate the price?</h2>
         <p>
-          Add products from any stores to your cart — one cart works across every shop — then
-          check out and pay securely with Paystack. The seller confirms and arranges delivery
-          with you.
+          Yes — negotiation is the first thing JFT Stores is built for. Make the seller an
+          offer on a product; if the price works it is accepted and your checkout total updates
+          automatically. If not, the seller can accept or decline your offer in chat.
         </p>
       </div>
       <div>
-        <h2>Can I negotiate the price?</h2>
+        <h2>Is my money safe when I pay on JFT?</h2>
         <p>
-          Yes. Tap <strong>Negotiate Price</strong> on a product in your cart or at checkout and
-          make the seller an offer. If they accept, your checkout total updates automatically.
+          Pay through the website and your order is protected: checkout runs through Paystack,
+          your order is recorded on JFT, and buyer protection lets you report a problem — not
+          delivered, wrong or damaged item, or scam — for admin review with the full
+          conversation. Deals paid outside JFT cannot be protected, so always pay on the site.
+        </p>
+      </div>
+      <div>
+        <h2>How do I buy?</h2>
+        <p>
+          Add products from any stores to your cart — one cart works across every shop — then
+          check out and pay protected with Paystack. The seller confirms and arranges delivery
+          with you.
         </p>
       </div>
       <div>

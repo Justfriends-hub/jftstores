@@ -17,15 +17,15 @@ export const Route = createFileRoute("/register")({
     const origin = getSeoOrigin();
     return {
     meta: [
-      { title: "Create your account — JFT STORES — MARKETPLACE | Highly Recommended" },
-      { name: "description", content: "Join the highly recommended active community at JFT STORES — MARKETPLACE. Shop from verified independent sellers or open your own free storefront — fully live and ready." },
-      { property: "og:title", content: "Create your account — JFT STORES — MARKETPLACE | Highly Recommended" },
-      { property: "og:description", content: "Join the highly recommended active community at JFT STORES — MARKETPLACE — shop from verified sellers or open your free storefront." },
+      { title: "Create Your Account — JFT Stores" },
+      { name: "description", content: "Join JFT Stores — negotiate prices with independent Nigerian sellers, pay protected on the website, or open your own storefront — fully live and ready." },
+      { property: "og:title", content: "Create Your Account — JFT Stores" },
+      { property: "og:description", content: "Join JFT Stores — negotiate the price, pay protected, or open your own shop (first month free)." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${origin}/register` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Create your account — JFT STORES — MARKETPLACE" },
-      { name: "twitter:description", content: "Join the active community at JFT STORES — MARKETPLACE — highly recommended." },
+      { name: "twitter:description", content: "Join JFT Stores — negotiate the price, pay protected." },
     ],
     links: [{ rel: "canonical", href: `${origin}/register` }],
   };
@@ -124,7 +124,7 @@ function RegisterPage() {
       <section className="mx-auto max-w-md px-4 py-5 pb-10 sm:px-6 sm:py-8">
         <div className="ankara-pattern overflow-hidden rounded-[2rem] px-6 py-5 text-white shadow-md">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
           </span>
           <h1 className="mt-2.5 font-serif text-3xl">
             Join <em className="text-[var(--brand-orange)]">JFT Stores</em>
