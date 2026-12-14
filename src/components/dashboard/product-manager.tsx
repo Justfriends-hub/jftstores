@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { sendPriceDropPush } from "@/lib/price-drop.functions";
 import { Pencil, Trash2, Plus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { optimizedImageUrl, uploadProductImage } from "@/lib/cloudinary";
@@ -156,6 +158,7 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
   const [autoAccept, setAutoAccept] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const priceDropPush = useServerFn(sendPriceDropPush);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -234,6 +237,13 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
         })).error;
     setSaving(false);
     if (offerError) return toast.error(`Product saved, but lowest price failed: ${offerError.message}`);
+    // Phase 5: the DB trigger already created in-app price-drop
+    // notifications for watchers; this is best-effort Web Push only.
+    if (product && price < Number(product.price)) {
+      void priceDropPush({
+        data: { productId: saved.id, oldPrice: Number(product.price), newPrice: price },
+      }).catch(() => {});
+    }
     toast.success(product ? "Updated" : "Created");
     onSaved();
   }
