@@ -11,6 +11,8 @@ import {
   sendMessage,
   sendOffer,
   respondToOffer,
+  makeBuyerOffer,
+  respondToBuyerOffer,
   listMessages,
   getConversationHeader,
   openConversation,
@@ -62,6 +64,8 @@ export function ChatDrawer({
   const sendMsg = useServerFn(sendMessage);
   const sendOfr = useServerFn(sendOffer);
   const respond = useServerFn(respondToOffer);
+  const buyerOffer = useServerFn(makeBuyerOffer);
+  const respondBuyer = useServerFn(respondToBuyerOffer);
   const fetchMsgs = useServerFn(listMessages);
   const fetchHeader = useServerFn(getConversationHeader);
   const markRead = useServerFn(markConversationRead);
@@ -137,6 +141,29 @@ export function ChatDrawer({
     catch (e) { toast.error(e instanceof Error ? e.message : "Could not respond"); }
   }
 
+  async function handleBuyerOffer() {
+    const n = Number(offer);
+    const pid = header?.product_id ?? header?.products?.id;
+    if (!pid) { toast.error("Pick a product to negotiate"); return; }
+    if (!Number.isFinite(n) || n <= 0) { toast.error("Enter a valid price"); return; }
+    if (header?.products && n >= Number(header.products.price)) {
+      toast.error("Offer must be less than the listed price"); return;
+    }
+    try {
+      const res = await buyerOffer({ data: { conversationId, productId: pid, offerPrice: n } });
+      setOffer("");
+      toast.success(res.status === "accepted"
+        ? `🎉 Accepted! ₦${n.toLocaleString()} applied to your cart.`
+        : "Offer sent to seller — you'll be notified when they respond.");
+      void refresh();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not send offer"); }
+  }
+
+  async function handleRespondBuyer(negId: string, accept: boolean) {
+    try { await respondBuyer({ data: { negotiationId: negId, accept } }); void refresh(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Could not respond"); }
+  }
+
   // Direct pay button in chat only for single-store carts with accepted item in this seller
   const acceptedItem = header && items.find(
     (i) => i.sellerId === header.seller_id && i.negotiationId && typeof i.negotiatedPrice === "number",
@@ -189,8 +216,8 @@ export function ChatDrawer({
               key={m.id}
               m={m}
               mine={m.sender_id === user?.id}
-              canRespond={isCustomer && !readOnly}
-              onRespond={handleRespond}
+              canRespond={!readOnly && ((isCustomer && m.sender_role === "seller") || (isSeller && m.sender_role === "customer"))}
+              onRespond={m.sender_role === "customer" ? handleRespondBuyer : handleRespond}
             />
           ))}
           {messages.length === 0 && (
@@ -249,6 +276,28 @@ export function ChatDrawer({
                   />
                   <Button onClick={handleOffer} className="h-10 rounded-full">Send Offer</Button>
                 </div>
+              </div>
+            )}
+            {isCustomer && header?.products && (
+              <div className="rounded-xl border border-border p-3 space-y-2">
+                <div className="text-xs font-semibold">Make an Offer</div>
+                <div className="text-[11px] text-muted-foreground">
+                  {header.products.name} · Listed: ₦{Number(header.products.price).toLocaleString()}
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    type="number"
+                    min={1}
+                    value={offer}
+                    onChange={(e) => setOffer(e.target.value)}
+                    placeholder="Your offer (NGN)"
+                    className="h-10"
+                  />
+                  <Button onClick={handleBuyerOffer} className="h-10 rounded-full">Send Offer</Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  If the seller accepts, the agreed price applies to your cart automatically.
+                </p>
               </div>
             )}
           </div>
