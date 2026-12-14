@@ -18,7 +18,7 @@ export function TrustPage({
       <section className="mx-auto max-w-3xl px-4 py-5 pb-14 sm:px-6 sm:py-8">
         <div className="ankara-pattern overflow-hidden rounded-[2rem] px-6 py-6 text-white shadow-md">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
           </span>
           <h1 className="mt-3 font-serif text-3xl">
             {title} <em className="text-[var(--brand-orange)]">{accent}</em>
