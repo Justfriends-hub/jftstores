@@ -6,6 +6,7 @@ import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { optimizedImageUrl } from "@/lib/cloudinary";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -198,7 +199,7 @@ function ProductPage() {
                 <span className={wish ? "text-[var(--brand-orange)]" : "text-muted-foreground"}>♡</span>
               </button>
               {product.images?.[activeImg] ? (
-                <img src={product.images[activeImg]} alt={product.name} className="h-full w-full object-cover" fetchPriority="high" />
+                <img src={optimizedImageUrl(product.images[activeImg], 1200)} alt={product.name} className="h-full w-full object-cover" fetchPriority="high" decoding="async" />
               ) : (
                 <div className="grid h-full place-items-center text-muted-foreground">No image</div>
               )}
@@ -210,7 +211,7 @@ function ProductPage() {
                   onClick={() => setActiveImg(i)}
                   className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 ${i === activeImg ? "border-[var(--brand-green)]" : "border-transparent"}`}
                 >
-                  <img src={img} alt="" className="h-full w-full object-cover" />
+                  <img src={optimizedImageUrl(img, 200)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

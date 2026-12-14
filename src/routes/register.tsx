@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/lib/auth";
+import { GoogleOneTap } from "@/components/google-one-tap";
 import { getSeoOrigin } from "@/lib/seo";
 
 export const Route = createFileRoute("/register")({
@@ -129,6 +130,7 @@ function RegisterPage() {
         </div>
 
         <div className="mt-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <GoogleOneTap />
         <Button onClick={onGoogle} variant="outline" className="h-12 w-full rounded-full bg-white font-semibold shadow-sm">
           <span className="mr-2 grid h-5 w-5 place-items-center rounded-full bg-[var(--brand-green)] text-[11px] font-bold text-white">G</span>
           Continue with Google

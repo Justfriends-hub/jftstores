@@ -7,6 +7,7 @@ import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { optimizedImageUrl } from "@/lib/cloudinary";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { CLEAN_SLUG_BY_SAVED, SAVED_SLUG_BY_CLEAN } from "@/lib/store-slug-alias";
@@ -352,10 +353,13 @@ function ProductCard({ product, seller, whatsapp }: { product: Product; seller: 
         <Link
           to="/product/$id"
           params={{ id: product.id }}
-          className="block aspect-[4/3] w-full bg-[oklch(0.95_0.02_85)]"
-          style={product.images?.[0] ? { backgroundImage: `url(${product.images[0]})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+          className="block aspect-[4/3] w-full overflow-hidden bg-[oklch(0.95_0.02_85)]"
           aria-label={product.name}
-        />
+        >
+          {product.images?.[0] && (
+            <img src={optimizedImageUrl(product.images[0], 600)} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          )}
+        </Link>
         <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--brand-orange)] px-2 py-0.5 text-[11px] font-bold text-white shadow">
           -{discount}%
         </span>

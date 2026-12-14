@@ -23,6 +23,7 @@ import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { getSeoOrigin } from "@/lib/seo";
+import { optimizedImageUrl } from "@/lib/cloudinary";
 import { ShopperOnboarding } from "@/components/onboarding/shopper-onboarding";
 
 export const Route = createFileRoute("/")({
@@ -404,10 +405,11 @@ function HomePage() {
                     <Link to="/product/$id" params={{ id: p.id }} className="block h-full">
                       {p.images?.[0] ? (
                         <img
-                          src={p.images[0]}
+                          src={optimizedImageUrl(p.images[0], 600)}
                           alt={p.name}
                           className="h-full w-full object-cover"
                           loading="lazy"
+                          decoding="async"
                         />
                       ) : (
                         <span className="grid h-full place-items-center font-serif text-3xl text-[var(--brand-green)]/40">
@@ -574,7 +576,7 @@ function HomePage() {
                 >
                   <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/15 font-serif text-sm font-bold ring-1 ring-white/40 sm:h-11 sm:w-11 sm:text-lg">
                     {s.logo_url ? (
-                      <img src={s.logo_url} alt="" className="h-full w-full object-cover" />
+                      <img src={optimizedImageUrl(s.logo_url, 200)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     ) : (
                       (s.business_name?.[0] ?? "•")
                     )}
