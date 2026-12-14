@@ -21,6 +21,9 @@ export async function uploadProductImage(file: File): Promise<string> {
   return data.secure_url;
 }
 
+// Store logo / cover photo uploads use the same unsigned preset.
+export const uploadStoreImage = uploadProductImage;
+
 // Serve a right-sized, compressed copy from Cloudinary (f_auto = WebP/AVIF when
 // the browser supports it, q_auto = smart quality). Non-Cloudinary URLs
 // (the old Supabase product photos) pass through unchanged.
