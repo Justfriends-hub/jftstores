@@ -26,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getSeoOrigin } from "@/lib/seo";
 import { optimizedImageUrl } from "@/lib/cloudinary";
 import { ShopperOnboarding } from "@/components/onboarding/shopper-onboarding";
+import { displayPrice } from "@/lib/cashback";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -252,7 +253,7 @@ function HomePage() {
   });
 
   const fromPrice = deals?.length
-    ? Math.min(...deals.map((p) => Number(p.price)))
+    ? Math.min(...deals.map((p) => displayPrice(Number(p.price))))
     : null;
 
   const toggleLike = (id: string) =>
@@ -390,12 +391,13 @@ function HomePage() {
           </div>
           <div className="grid grid-cols-3 gap-2 pb-1 sm:gap-3 lg:grid-cols-4">
             {deals.map((p, i) => {
+              const shownPrice = displayPrice(Number(p.price));
               const oldPrice =
                 p.compare_at_price && Number(p.compare_at_price) > Number(p.price)
-                  ? Number(p.compare_at_price)
+                  ? displayPrice(Number(p.compare_at_price))
                   : null;
               const discount = oldPrice
-                ? Math.round(((oldPrice - Number(p.price)) / oldPrice) * 100)
+                ? Math.round(((oldPrice - shownPrice) / oldPrice) * 100)
                 : null;
               const isLiked = liked.has(p.id);
               return (
@@ -456,7 +458,7 @@ function HomePage() {
                     <div className="mt-0.5 flex items-end justify-between gap-1">
                       <span className="flex items-baseline gap-1.5 leading-tight">
                         <span className="text-[12px] font-bold text-[var(--brand-green-deep)] sm:text-base">
-                          ₦{Number(p.price).toLocaleString()}
+                          ₦{shownPrice.toLocaleString()}
                         </span>
                         {oldPrice !== null && (
                           <span className="text-[9px] text-muted-foreground line-through sm:text-xs">

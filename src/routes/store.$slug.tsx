@@ -12,6 +12,7 @@ import { optimizedImageUrl } from "@/lib/cloudinary";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { CLEAN_SLUG_BY_SAVED, SAVED_SLUG_BY_CLEAN } from "@/lib/store-slug-alias";
+import { displayPrice } from "@/lib/cashback";
 
 type Theme = { slug: string; css_config: Record<string, string> };
 type Seller = {
@@ -86,7 +87,7 @@ export const Route = createFileRoute("/store/$slug")({
             brand: { "@type": "Brand", name },
             offers: {
               "@type": "Offer",
-              price: p.price,
+              price: displayPrice(Number(p.price)),
               priceCurrency: "NGN",
               availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
               url,
@@ -330,8 +331,9 @@ function ProductCard({ product, seller, whatsapp }: { product: Product; seller: 
   const { items, add, setQty } = useCart();
   const inCart = items.find((i) => i.productId === product.id);
   const [wish, setWish] = useState(false);
-  const oldPrice = Math.round(Number(product.price) * 1.9);
-  const discount = Math.round(((oldPrice - Number(product.price)) / oldPrice) * 100);
+  const shownPrice = displayPrice(Number(product.price));
+  const oldPrice = Math.round(shownPrice * 1.9);
+  const discount = Math.round(((oldPrice - shownPrice) / oldPrice) * 100);
 
   const handleAdd = () => {
     add(
@@ -342,7 +344,7 @@ function ProductCard({ product, seller, whatsapp }: { product: Product; seller: 
         sellerName: seller.business_name,
         sellerWhatsApp: whatsapp,
         productName: product.name,
-        price: Number(product.price),
+        price: shownPrice,
         image: product.images?.[0] ?? null,
       },
       1,
@@ -384,7 +386,7 @@ function ProductCard({ product, seller, whatsapp }: { product: Product; seller: 
           {product.category ? ` • ${product.category}` : ""}
         </p>
         <div className="mt-1.5 flex items-baseline gap-1.5">
-          <span className="text-base font-bold">₦{Number(product.price).toLocaleString()}</span>
+          <span className="text-base font-bold">₦{shownPrice.toLocaleString()}</span>
           <span className="text-xs text-muted-foreground line-through">₦{oldPrice.toLocaleString()}</span>
         </div>
         {product.stock > 0 && product.stock <= 5 && (

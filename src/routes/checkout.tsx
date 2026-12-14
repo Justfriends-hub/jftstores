@@ -12,6 +12,8 @@ import { useAuth } from "@/lib/auth";
 import { PAYSTACK_PUBLIC_KEY } from "@/lib/paystack-config";
 import { verifyPaystackAndCreateOrder, computeVerifiedTotal } from "@/lib/checkout.functions";
 import { deliveryQuotes } from "@/lib/logistics.functions";
+import { myCredits } from "@/lib/cashback.functions";
+import { baseFromDisplay, creditEarnedForBase } from "@/lib/cashback";
 import { PH_AREAS } from "@/lib/constants";
 import { NegotiateButton } from "@/components/chat/chat-drawer";
 
@@ -35,6 +37,12 @@ function CheckoutPage() {
   const verify = useServerFn(verifyPaystackAndCreateOrder);
   const computeTotal = useServerFn(computeVerifiedTotal);
   const getQuotes = useServerFn(deliveryQuotes);
+  const fetchCredits = useServerFn(myCredits);
+  const [creditBalance, setCreditBalance] = useState(0);
+  const [useCredit, setUseCredit] = useState(true);
+  useEffect(() => { fetchCredits().then((c) => setCreditBalance(c.balance)).catch(() => {}); }, []); // eslint-disable-line
+  const creditApplied = useCredit ? Math.min(creditBalance, total) : 0;
+  const creditEarned = creditEarnedForBase(baseFromDisplay(total - creditApplied));
   const [area, setArea] = useState<string>("Rumuola");
   const [quotes, setQuotes] = useState<{ companyId: string; companyName: string; fee: number }[]>([]);
   const [companyId, setCompanyId] = useState<string | null>(null);
@@ -45,7 +53,7 @@ function CheckoutPage() {
   }, [area]); // eslint-disable-line react-hooks/exhaustive-deps
   const sellerCount = bySeller.length;
   const deliveryFee = (quotes.find((q) => q.companyId === companyId)?.fee ?? 0) * sellerCount;
-  const grandTotal = total + deliveryFee;
+  const grandTotal = total - creditApplied + deliveryFee;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,7 +106,7 @@ function CheckoutPage() {
       // Get server-verified total (applies accepted negotiations, ignores expired)
       const { total: verifiedTotal } = await computeTotal({
         data: {
-          deliveryArea: area, logisticsCompanyId: companyId,
+          deliveryArea: area, logisticsCompanyId: companyId, useCredit,
           items: items.map((i) => ({
             productId: i.productId, sellerId: i.sellerId, productName: i.productName,
             price: i.price, quantity: i.quantity, negotiationId: i.negotiationId ?? null,
@@ -125,7 +133,7 @@ function CheckoutPage() {
                   customerName: name.trim(),
                   customerEmail: email.trim(),
                   customerPhone: phone.trim(),
-                  deliveryAddress: address.trim(), deliveryArea: area, logisticsCompanyId: companyId,
+                  deliveryAddress: address.trim(), deliveryArea: area, logisticsCompanyId: companyId, useCredit,
                           deliveryLat: null,
                   deliveryLng: null,
                   items: items.map((i) => ({
@@ -225,11 +233,26 @@ function CheckoutPage() {
                 Total savings: -₦{savings.toLocaleString()} 🎉
               </div>
             )}
+            <div className="mt-2 flex justify-between text-sm">
+              <span className="text-muted-foreground">Items subtotal</span>
+              <span className="font-bold">₦{total.toLocaleString()}</span>
+            </div>
             <div className="mt-2 flex justify-between text-xs">
               <span className="text-muted-foreground">Delivery (Port Harcourt)</span>
               <span className="font-semibold">{deliveryFee > 0 ? `₦${deliveryFee.toLocaleString()}` : "No company for this area yet"}</span>
             </div>
             <p className="mt-1 text-[11px] text-muted-foreground">Delivery by {quotes.find((q) => q.companyId === companyId)?.companyName ?? "a JFT logistics partner"} to {area}. Track it in My orders; give the rider your delivery code on arrival.</p>
+            {creditBalance > 0 && (
+              <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--brand-green)]/40 bg-[oklch(0.97_0.03_150)] p-3 text-sm">
+                <span><span className="font-bold text-[var(--brand-green-deep)]">Use my JFT credit</span><br />
+                <span className="text-xs text-muted-foreground">Balance ₦{creditBalance.toLocaleString()} · applies to items</span></span>
+                <span className="flex items-center gap-2 font-bold">-₦{creditApplied.toLocaleString()}
+                  <input type="checkbox" checked={useCredit} onChange={(e) => setUseCredit(e.target.checked)} className="h-5 w-5 accent-[var(--brand-green)]" /></span>
+              </label>
+            )}
+            <p className="mt-3 rounded-2xl bg-[oklch(0.98_0.02_70)] p-3 text-xs font-semibold text-[var(--brand-green-deep)]">
+              🎉 Pay on JFT, get 5% back — this order earns you ₦{creditEarned.toLocaleString()} credit for next time.
+            </p>
             <div className="mt-2 flex items-baseline justify-between border-t border-border pt-3">
               <span className="text-sm text-muted-foreground">Grand total</span>
               <div className="text-right">

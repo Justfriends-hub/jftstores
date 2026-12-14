@@ -12,6 +12,7 @@ import {
   type Delivery, type DeliveryEvent,
 } from "@/components/delivery";
 import { ReportIssueButton } from "@/components/report-issue";
+import { CreditWallet } from "@/components/credit-wallet";
 
 export const Route = createFileRoute("/orders")({
   head: () => ({
@@ -54,6 +55,7 @@ function OrdersPage() {
         <h1 className="font-serif text-[28px] leading-tight text-[var(--brand-green-deep)] sm:text-4xl">
           Your orders &amp; <em className="text-[var(--brand-orange)]">delivery</em>
         </h1>
+        <CreditWallet />
 
         {groups.length === 0 ? (
           <Card className="rounded-3xl border-dashed shadow-sm">

@@ -12,6 +12,7 @@ import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { PriceDropWatch } from "@/components/price-drop-watch";
 import { toast } from "sonner";
+import { creditEarnedForBase, displayPrice } from "@/lib/cashback";
 
 // Single product page — this is the #1 SEO surface for marketplace
 // Each product gets its own crawlable URL, Product + Merchant structured data, breadcrumbs, internal links
@@ -49,7 +50,7 @@ export const Route = createFileRoute("/product/$id")({
     const s = loaderData?.seller;
     if (!p || !s) return { meta: [{ title: "Product — JFT STORES — MARKETPLACE" }] };
     const url = `${origin}/product/${params.id}`;
-    const title = `${p.name} — ₦${Number(p.price).toLocaleString()} | ${s.business_name} | JFT STORES — MARKETPLACE`;
+    const title = `${p.name} — ₦${displayPrice(Number(p.price)).toLocaleString()} | ${s.business_name} | JFT STORES — MARKETPLACE`;
     const desc = p.description ? `${p.description.slice(0, 110)} Negotiate the price — pay protected on JFT Stores.` : `Buy ${p.name} from ${s.business_name} on JFT Stores. Negotiate the price, then pay protected on the website — Paystack checkout, buyer protection, Port Harcourt delivery.`;
     const image = p.images?.[0] ?? s.logo_url ?? `${origin}/icon-512.png`;
     const availability = p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/product/$id")({
       offers: {
         "@type": "Offer",
         url,
-        price: Number(p.price),
+        price: displayPrice(Number(p.price)),
         priceCurrency: "NGN",
         availability,
         itemCondition: "https://schema.org/NewCondition",
@@ -100,7 +101,7 @@ export const Route = createFileRoute("/product/$id")({
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: desc },
         { name: "twitter:image", content: image },
-        { property: "product:price:amount", content: String(p.price) },
+        { property: "product:price:amount", content: String(displayPrice(Number(p.price))) },
         { property: "product:price:currency", content: "NGN" },
       ],
       links: [{ rel: "canonical", href: url }],
@@ -150,8 +151,9 @@ function ProductPage() {
   const inCart = items.find((i) => i.productId === product.id);
 
   // JUMIA-style pricing: mock strikethrough + flash timer
-  const oldPrice = Math.round(Number(product.price) * 1.9);
-  const discount = Math.round(((oldPrice - Number(product.price)) / oldPrice) * 100);
+  const shownPrice = displayPrice(Number(product.price));
+  const oldPrice = Math.round(shownPrice * 1.9);
+  const discount = Math.round(((oldPrice - shownPrice) / oldPrice) * 100);
   const stockTotal = Math.max(product.stock + 12, 20);
   const stockPct = Math.round((product.stock / stockTotal) * 100);
   const [timeLeft, setTimeLeft] = useState({ h: 6, m: 2, s: 59 });
@@ -171,7 +173,7 @@ function ProductPage() {
   });
 
   const onAdd = () => {
-    add({ productId: product.id, sellerId: seller.id, sellerSlug: seller.slug, sellerName: seller.business_name, sellerWhatsApp: whatsapp, productName: product.name, price: Number(product.price), image: product.images?.[0] ?? null }, qty);
+    add({ productId: product.id, sellerId: seller.id, sellerSlug: seller.slug, sellerName: seller.business_name, sellerWhatsApp: whatsapp, productName: product.name, price: shownPrice, image: product.images?.[0] ?? null }, qty);
     toast.success(`${product.name} added to cart`);
   };
 
@@ -253,11 +255,12 @@ function ProductPage() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-end gap-2.5">
-              <div className="text-3xl font-bold text-[var(--brand-green-deep)]">₦{Number(product.price).toLocaleString()}</div>
+              <div className="text-3xl font-bold text-[var(--brand-green-deep)]">₦{shownPrice.toLocaleString()}</div>
               <div className="pb-1 text-base text-muted-foreground line-through">₦{oldPrice.toLocaleString()}</div>
               <div className="mb-1 rounded-full bg-[var(--brand-orange)] px-2 py-0.5 text-xs font-bold text-white">-{discount}%</div>
             </div>
 
+            <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">🎉 Pay on JFT, get ₦{creditEarnedForBase(Number(product.price)).toLocaleString()} credit back for next time</p>
             <div className="mt-3">
               <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                 <div className="h-full rounded-full bg-[var(--brand-orange)]" style={{ width: `${stockPct}%` }} />
@@ -275,7 +278,7 @@ function ProductPage() {
               <div className="text-xs font-bold tracking-wide text-[var(--brand-green-deep)]">VARIATION AVAILABLE</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button className="rounded-full border border-[var(--brand-green)] bg-[oklch(0.95_0.03_150)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-green-deep)]">
-                  {product.name.split(" ").slice(0, 3).join(" ")} — ₦{Number(product.price).toLocaleString()}
+                  {product.name.split(" ").slice(0, 3).join(" ")} — ₦{shownPrice.toLocaleString()}
                 </button>
                 <button className="rounded-full border border-border px-3.5 py-1.5 text-xs font-medium transition hover:border-[var(--brand-green)]">
                   More variants
@@ -324,7 +327,7 @@ function ProductPage() {
               </Link>
             )}
 
-            <PriceDropWatch productId={product.id} price={Number(product.price)} />
+            <PriceDropWatch productId={product.id} price={shownPrice} />
 
             {product.description && (
               <div className="mt-5 border-t border-border pt-4">
@@ -424,7 +427,7 @@ function ProductPage() {
                   />
                   <div className="p-3">
                     <div className="line-clamp-1 text-xs font-semibold">{r.name}</div>
-                    <div className="mt-0.5 text-sm font-bold text-[var(--brand-green-deep)]">₦{Number(r.price).toLocaleString()}</div>
+                    <div className="mt-0.5 text-sm font-bold text-[var(--brand-green-deep)]">₦{displayPrice(Number(r.price)).toLocaleString()}</div>
                   </div>
                 </Link>
               ))}

@@ -36,6 +36,14 @@ function HelpPage() {
         </p>
       </div>
       <div>
+        <h2>Do I get anything back when I pay on JFT?</h2>
+        <p>
+          Yes — pay through the website and 5% comes back to you as JFT credit in your
+          account, automatically after payment, ready to use on your next order. Credit
+          expires after 90 days and cannot be cashed out.
+        </p>
+      </div>
+      <div>
         <h2>How do I buy?</h2>
         <p>
           Add products from any stores to your cart — one cart works across every shop — then

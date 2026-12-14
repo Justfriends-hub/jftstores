@@ -12,6 +12,7 @@ import { SubscriptionBilling, FrozenBanner } from "@/components/dashboard/subscr
 import { StoreSettings } from "@/components/dashboard/store-settings";
 import { SellerMessages } from "@/components/dashboard/seller-messages";
 import { useUnreadMessages } from "@/lib/use-unread";
+import { baseFromDisplay } from "@/lib/cashback";
 import { UnreadBadge } from "@/components/unread-badge";
 import { useOnboarding } from "@/lib/onboarding";
 import { GlassOnboarding } from "@/components/onboarding/glass-onboarding";
@@ -42,7 +43,7 @@ type Seller = {
 };
 type OrderItem = {
   id: string; product_name: string; quantity: number;
-  price_at_purchase: number; fulfilled: boolean; created_at: string; order_id: string;
+  price_at_purchase: number; seller_net: number | null; commission_amount: number | null; fulfilled: boolean; created_at: string; order_id: string;
 };
 
 function DashboardPage() {
@@ -65,11 +66,11 @@ function DashboardPage() {
     setSeller(s as Seller);
     const { data: oi } = await supabase
       .from("order_items")
-      .select("id, product_name, quantity, price_at_purchase, fulfilled, created_at, order_id")
+      .select("id, product_name, quantity, price_at_purchase, seller_net, commission_amount, fulfilled, created_at, order_id")
       .eq("seller_id", s.id)
       .order("created_at", { ascending: false })
       .limit(50);
-    setItems((oi ?? []) as OrderItem[]);
+    setItems((oi ?? []) as unknown as OrderItem[]); // seller_net arrives with cashback SQL
     try {
       const ds = await fetchDeliveries();
       setDeliveries(Object.fromEntries((ds as Delivery[]).map((d) => [d.order_id, d])));
@@ -197,6 +198,10 @@ function DashboardPage() {
                     <p className="text-xs text-muted-foreground">
                       Order {orderId.slice(0, 8)}… · {new Date(orderItems[0].created_at).toLocaleDateString()} · ₦{orderItems.reduce((sum, it) => sum + Number(it.price_at_purchase) * it.quantity, 0).toLocaleString()}
                     </p>
+                    {(() => { const gross = orderItems.reduce((sum, it) => sum + Number(it.price_at_purchase) * it.quantity, 0); const net = orderItems.reduce((sum, it) => sum + (it.seller_net != null ? Number(it.seller_net) : baseFromDisplay(Number(it.price_at_purchase) * it.quantity)), 0); return (
+                      <p className="text-xs font-semibold text-[var(--brand-green-deep)]">
+                        Buyer paid ₦{gross.toLocaleString()} — you receive ₦{net.toLocaleString()}
+                      </p>); })()}
                     <ul className="divide-y divide-border">
                       {orderItems.map((it) => (
                         <li key={it.id} className="flex items-center justify-between py-2.5 text-sm gap-3">
