@@ -203,6 +203,134 @@ export type Database = {
           },
         ]
       }
+      deliveries: {
+        Row: {
+          buyer_confirmed_at: string | null
+          confirmation_code: string
+          created_at: string
+          delivered_at: string | null
+          id: string
+          order_id: string
+          proof_photo_url: string | null
+          rider_name: string | null
+          rider_phone: string | null
+          delivery_fee: number | null
+          company_id: string | null
+          area: string | null
+          delivery_address: string | null
+          customer_phone: string | null
+          commission: number | null
+          company_earning: number | null
+          declined_company_ids: string[]
+          payout_id: string | null
+          received_by: string | null
+          seller_id: string
+          status: string
+          tracking_code: string
+          updated_at: string
+        }
+        Insert: {
+          buyer_confirmed_at?: string | null
+          confirmation_code?: string
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          order_id: string
+          proof_photo_url?: string | null
+          rider_name?: string | null
+          rider_phone?: string | null
+          delivery_fee?: number | null
+          company_id?: string | null
+          area?: string | null
+          delivery_address?: string | null
+          customer_phone?: string | null
+          commission?: number | null
+          company_earning?: number | null
+          declined_company_ids?: string[]
+          payout_id?: string | null
+          received_by?: string | null
+          seller_id: string
+          status?: string
+          tracking_code?: string
+          updated_at?: string
+        }
+        Update: {
+          buyer_confirmed_at?: string | null
+          confirmation_code?: string
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          order_id?: string
+          proof_photo_url?: string | null
+          rider_name?: string | null
+          rider_phone?: string | null
+          delivery_fee?: number | null
+          company_id?: string | null
+          area?: string | null
+          delivery_address?: string | null
+          customer_phone?: string | null
+          commission?: number | null
+          company_earning?: number | null
+          declined_company_ids?: string[]
+          payout_id?: string | null
+          received_by?: string | null
+          seller_id?: string
+          status?: string
+          tracking_code?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliveries_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          delivery_id: string
+          id: string
+          note: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          delivery_id: string
+          id?: string
+          note?: string | null
+          status: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          delivery_id?: string
+          id?: string
+          note?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_events_delivery_id_fkey"
+            columns: ["delivery_id"]
+            isOneToOne: false
+            referencedRelation: "deliveries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ip_blocks: {
         Row: {
           blocked_at: string
@@ -982,6 +1110,25 @@ export type Database = {
         Relationships: []
       }
     }
+
+      logistics_companies: {
+        Row: { id: string; user_id: string; name: string; phone: string; areas: string[]; approved: boolean; active: boolean; created_at: string; updated_at: string }
+        Insert: { id?: string; user_id: string; name: string; phone: string; areas?: string[]; approved?: boolean; active?: boolean; created_at?: string; updated_at?: string }
+        Update: { id?: string; user_id?: string; name?: string; phone?: string; areas?: string[]; approved?: boolean; active?: boolean; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      logistics_fees: {
+        Row: { id: string; company_id: string; area: string; fee: number; created_at: string }
+        Insert: { id?: string; company_id: string; area: string; fee: number; created_at?: string }
+        Update: { id?: string; company_id?: string; area?: string; fee?: number; created_at?: string }
+        Relationships: []
+      }
+      logistics_payouts: {
+        Row: { id: string; company_id: string; amount: number; period_start: string; period_end: string; status: string; created_at: string; paid_at: string | null }
+        Insert: { id?: string; company_id: string; amount: number; period_start: string; period_end: string; status?: string; created_at?: string; paid_at?: string | null }
+        Update: { id?: string; company_id?: string; amount?: number; period_start?: string; period_end?: string; status?: string; created_at?: string; paid_at?: string | null }
+        Relationships: []
+      }
     Views: {
       [_ in never]: never
     }
