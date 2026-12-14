@@ -126,6 +126,7 @@ function SellPage() {
       .from("sellers")
       .select("id,business_name,slug,status")
       .eq("user_id", user.id)
+      .limit(1)
       .maybeSingle()
       .then(({ data }) => {
         setSeller((data as Seller) ?? null);
@@ -178,7 +179,17 @@ function SellPage() {
       .select("id,business_name,slug,status")
       .single();
     setSubmitting(false);
-    if (error) return toast.error(error.message.includes("duplicate") ? `URL /store/${finalSlug} taken, try another` : error.message);
+    if (error) {
+      // One store per user (unique index on sellers.user_id): a second
+      // creation lands here — send them to their existing store instead.
+      if (/sellers_user_id|one store/i.test(error.message)) {
+        toast.error("You already have a store — one store per user.");
+        const { data: mine } = await supabase.from("sellers").select("id,business_name,slug,status").eq("user_id", user.id).limit(1).maybeSingle();
+        if (mine) setSeller(mine as Seller);
+        return;
+      }
+      return toast.error(error.message.includes("duplicate") ? `URL /store/${finalSlug} taken, try another` : error.message);
+    }
     setSeller(data as Seller);
     toast.success(`Storefront submitted! Your URL is /store/${finalSlug} — add products to get indexed.`);
   };
@@ -197,6 +208,7 @@ function SellPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
             </span>
             <h1 className="mt-2.5 truncate font-serif text-3xl leading-tight sm:text-4xl">{seller.business_name}</h1>
+            <p className="mt-2 text-sm text-white/90">You already have a store — one store per user. Manage it from My store.</p>
             <div className="mt-3">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-[var(--brand-green-deep)] shadow-sm">
                 <span className={`h-2 w-2 rounded-full ${seller.status === "approved" ? "bg-green-500" : "bg-[var(--brand-orange)]"}`} />
@@ -213,7 +225,7 @@ function SellPage() {
           )}
           <div className="mt-5 flex flex-wrap gap-3">
             <Button asChild className="h-11 rounded-full bg-[var(--brand-orange)] px-5 font-semibold text-white shadow-md shadow-orange-950/30 hover:bg-[oklch(0.62_0.19_45)]">
-              <Link to="/dashboard">Go to my dashboard</Link>
+              <Link to="/dashboard">My store</Link>
             </Button>
             <Button asChild variant="outline" className="h-11 rounded-full border-[var(--brand-green)] px-5 font-semibold text-[var(--brand-green-deep)] hover:bg-[oklch(0.95_0.03_150)]">
               <Link to="/store/$slug" params={{ slug: seller.slug }}>{seller.status === "approved" ? "View my storefront" : "Preview my store (only you)"}</Link>

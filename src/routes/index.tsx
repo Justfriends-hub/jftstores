@@ -27,6 +27,7 @@ import { getSeoOrigin } from "@/lib/seo";
 import { optimizedImageUrl } from "@/lib/cloudinary";
 import { ShopperOnboarding } from "@/components/onboarding/shopper-onboarding";
 import { displayPrice } from "@/lib/cashback";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -195,6 +196,7 @@ function DealsCountdown() {
 }
 
 function HomePage() {
+  const { hasStore } = useAuth();
   const [liked, setLiked] = useState<Set<string>>(new Set());
 
   const { data: featured } = useQuery({
@@ -499,11 +501,10 @@ function HomePage() {
                 FOR SELLERS &amp; CREATORS
               </span>
               <h2 className="mt-1 whitespace-nowrap font-serif text-[15px] leading-tight sm:mt-4 sm:whitespace-normal sm:text-4xl">
-                Open your{" "}
-                <em className="text-[var(--brand-orange)]">free shop</em>
+                {hasStore ? <>Your <em className="text-[var(--brand-orange)]">store</em></> : <>Open your{" "}<em className="text-[var(--brand-orange)]">free shop</em></>}
               </h2>
               <p className="mt-0.5 text-[9.5px] leading-tight text-white/90 sm:mt-3 sm:text-base">
-                Reach more customers. Sell anywhere. Start today — it&apos;s free.
+                {hasStore ? "Add products, check orders and grow your store." : "Reach more customers. Sell anywhere. Start today — it's free."}
               </p>
               <div className="mt-2 sm:mt-6">
                 <Button
@@ -511,9 +512,15 @@ function HomePage() {
                   size="lg"
                   className="h-7 rounded-full bg-[var(--brand-orange)] px-3 text-[11px] font-semibold text-white shadow-md shadow-orange-950/30 hover:bg-[oklch(0.62_0.19_45)] sm:h-11 sm:px-7 sm:text-base"
                 >
-                  <Link to="/sell">
-                    Open Your Free Shop <span className="ml-2 grid h-5 w-5 place-items-center rounded-full bg-white text-[var(--brand-orange)]"><ArrowRight className="h-3.5 w-3.5" /></span>
-                  </Link>
+                  {hasStore ? (
+                    <Link to="/dashboard">
+                      My store <span className="ml-2 grid h-5 w-5 place-items-center rounded-full bg-white text-[var(--brand-orange)]"><ArrowRight className="h-3.5 w-3.5" /></span>
+                    </Link>
+                  ) : (
+                    <Link to="/sell">
+                      Open Your Free Shop <span className="ml-2 grid h-5 w-5 place-items-center rounded-full bg-white text-[var(--brand-orange)]"><ArrowRight className="h-3.5 w-3.5" /></span>
+                    </Link>
+                  )}
                 </Button>
               </div>
             </div>
@@ -633,19 +640,20 @@ function HomePage() {
 }
 
 function EmptyMakersCallout() {
+  const { hasStore } = useAuth();
   return (
     <div className="rounded-3xl border border-border bg-card p-10 text-center shadow-sm">
       <div className="mx-auto w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">● Negotiate • Pay Protected</div>
       <h3 className="mt-3 font-serif text-xl">Negotiate. Pay protected.</h3>
       <p className="mt-2 text-sm text-muted-foreground">
-        Make sellers an offer, agree your price, and pay protected through the website — or open your own shop, first month free.
+        {hasStore ? "Make sellers an offer, agree your price, and pay protected through the website — or manage your own store." : "Make sellers an offer, agree your price, and pay protected through the website — or open your own shop, first month free."}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         <Button asChild className="rounded-full bg-[var(--brand-green)] text-white hover:bg-[var(--brand-green-deep)]">
           <Link to="/stores">Shop live stores</Link>
         </Button>
         <Button asChild variant="outline" className="rounded-full">
-          <Link to="/sell">Open your shop — first month free</Link>
+          {hasStore ? <Link to="/dashboard">My store</Link> : <Link to="/sell">Open your shop — first month free</Link>}
         </Button>
       </div>
     </div>
