@@ -931,6 +931,47 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_payments: {
+        Row: {
+          amount: number
+          id: string
+          paid_at: string
+          period_end: string
+          period_start: string
+          plan: string
+          reference: string
+          seller_id: string
+        }
+        Insert: {
+          amount: number
+          id?: string
+          paid_at?: string
+          period_end: string
+          period_start: string
+          plan: string
+          reference: string
+          seller_id: string
+        }
+        Update: {
+          amount?: number
+          id?: string
+          paid_at?: string
+          period_end?: string
+          period_start?: string
+          plan?: string
+          reference?: string
+          seller_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sellers: {
         Row: {
           banner_url: string | null
@@ -944,8 +985,12 @@ export type Database = {
           rank: number
           slug: string
           status: Database["public"]["Enums"]["seller_status"]
+          subscription_period_end: string | null
+          subscription_plan: string | null
+          subscription_status: string
           theme_id: string | null
           total_orders: number
+          trial_ends_at: string | null
           total_revenue: number
           updated_at: string
           user_id: string
@@ -963,8 +1008,12 @@ export type Database = {
           rank?: number
           slug: string
           status?: Database["public"]["Enums"]["seller_status"]
+          subscription_period_end?: string | null
+          subscription_plan?: string | null
+          subscription_status?: string
           theme_id?: string | null
           total_orders?: number
+          trial_ends_at?: string | null
           total_revenue?: number
           updated_at?: string
           user_id: string
@@ -982,8 +1031,12 @@ export type Database = {
           rank?: number
           slug?: string
           status?: Database["public"]["Enums"]["seller_status"]
+          subscription_period_end?: string | null
+          subscription_plan?: string | null
+          subscription_status?: string
           theme_id?: string | null
           total_orders?: number
+          trial_ends_at?: string | null
           total_revenue?: number
           updated_at?: string
           user_id?: string
