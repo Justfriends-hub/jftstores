@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { getSeoOrigin } from "@/lib/seo";
 import { SellerOnboarding } from "@/components/onboarding/seller-onboarding";
-import { Store, MessageCircle, ShoppingBag, ArrowRight } from "lucide-react";
+import { uploadStoreImage, optimizedImageUrl } from "@/lib/cloudinary";
+import { Store, MessageCircle, ShoppingBag, ArrowRight, Camera, ImagePlus, Check } from "lucide-react";
 
 export const Route = createFileRoute("/sell")({
   head: () => {
@@ -67,6 +68,37 @@ function SellPage() {
   const [description, setDescription] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Profile picture (logo) + cover photo are REQUIRED to open a shop —
+  // no generic-looking stores (Mark, 14 Dec 2026).
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState<"logo" | "cover" | null>(null);
+  const [photoError, setPhotoError] = useState("");
+  const logoRef = useRef<HTMLInputElement>(null);
+  const coverRef = useRef<HTMLInputElement>(null);
+  const photosReady = Boolean(logoUrl && coverUrl);
+
+  async function onPhoto(file: File, kind: "logo" | "cover") {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      toast.error("Use a JPG, PNG or WebP photo");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Photo is too big — max 5MB");
+      return;
+    }
+    setUploading(kind);
+    try {
+      const url = await uploadStoreImage(file);
+      if (kind === "logo") setLogoUrl(url);
+      else setCoverUrl(url);
+      setPhotoError("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Photo upload failed — try again");
+    } finally {
+      setUploading(null);
+    }
+  }
 
   useEffect(() => {
     if (loading) return;
@@ -88,6 +120,12 @@ function SellPage() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    if (!logoUrl || !coverUrl) {
+      const missing = [!logoUrl && "profile picture", !coverUrl && "cover photo"].filter(Boolean).join(" and ");
+      setPhotoError(`Add your ${missing} first — both photos are required to open your shop.`);
+      toast.error(`Add your ${missing} first — both photos are required.`);
+      return;
+    }
     // Never use WhatsApp URL as slug — always derive from business name
     if (isBadSlug(slug) && slug) {
       toast.error("Store URL can't be a link. Using your business name instead.");
@@ -113,6 +151,8 @@ function SellPage() {
         slug: finalSlug,
         description: description || null,
         whatsapp_number: whatsapp || null,
+        logo_url: logoUrl,
+        banner_url: coverUrl,
       })
       .select("id,business_name,slug,status")
       .single();
@@ -182,6 +222,43 @@ function SellPage() {
             <Label htmlFor="bn">Business name</Label>
             <Input id="bn" required value={businessName} onChange={(e) => { setBusinessName(e.target.value); if (!slug) setSlug(slugify(e.target.value)); }} placeholder="Your business name" className="mt-1 h-11 rounded-full px-4" />
           </div>
+          <div className="rounded-3xl border border-[var(--brand-orange)]/40 bg-[oklch(0.98_0.02_70)] p-3.5">
+            <p className="text-sm font-bold text-[var(--brand-green-deep)]">Your shop photos <span className="text-[var(--brand-orange)]">*</span></p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Both are required — your shop can't open without them. This is how buyers recognise you.</p>
+            <div className="mt-3">
+              <Label htmlFor="cover">Cover photo <span className="text-[var(--brand-orange)]">*</span></Label>
+              <button type="button" onClick={() => coverRef.current?.click()} className="relative mt-1 block h-28 w-full overflow-hidden rounded-3xl border-2 border-dashed border-[var(--brand-green)]/40 bg-background text-center">
+                {coverUrl ? (
+                  <img src={optimizedImageUrl(coverUrl, 800)} alt="Your cover" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="flex h-full flex-col items-center justify-center gap-1 px-4 text-sm font-semibold text-[var(--brand-green-deep)]">
+                    <ImagePlus className="h-6 w-6 text-[var(--brand-orange)]" />
+                    {uploading === "cover" ? "Uploading…" : "Tap to add cover photo"}
+                    <span className="text-[11px] font-normal text-muted-foreground">Wide photo of your shop or products</span>
+                  </span>
+                )}
+                {coverUrl && <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-[var(--brand-green)] px-2 py-0.5 text-[11px] font-bold text-white"><Check className="h-3 w-3" /> Added — tap to change</span>}
+              </button>
+              <input ref={coverRef} id="cover" type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onPhoto(f, "cover"); }} />
+            </div>
+            <div className="mt-3 flex items-center gap-3">
+              <button type="button" onClick={() => logoRef.current?.click()} aria-label="Add profile picture" className="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-dashed border-[var(--brand-green)]/40 bg-background">
+                {logoUrl ? (
+                  <img src={optimizedImageUrl(logoUrl, 300)} alt="Your profile" className="h-full w-full object-cover" />
+                ) : (
+                  <Camera className="h-6 w-6 text-[var(--brand-orange)]" />
+                )}
+              </button>
+              <div className="min-w-0">
+                <Label htmlFor="logo">Profile picture (logo) <span className="text-[var(--brand-orange)]">*</span></Label>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  {uploading === "logo" ? "Uploading…" : logoUrl ? "Added ✓ — tap the photo to change it." : "Tap the circle to add your logo or shop photo."}
+                </p>
+              </div>
+              <input ref={logoRef} id="logo" type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onPhoto(f, "logo"); }} />
+            </div>
+            {photoError && <p role="alert" className="mt-2.5 text-xs font-semibold text-red-600">{photoError}</p>}
+          </div>
           <div>
             <Label htmlFor="sl">Storefront URL</Label>
             <div className="mt-1 flex h-11 items-center gap-1 rounded-full border border-input bg-background pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-[var(--brand-green)]/40">
@@ -202,8 +279,8 @@ function SellPage() {
             <Label htmlFor="wa">WhatsApp number (optional)</Label>
             <Input id="wa" placeholder="+234 …" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="mt-1 h-11 rounded-full px-4" />
           </div>
-          <Button type="submit" disabled={submitting} className="h-11 w-full rounded-full bg-[var(--brand-green)] font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)]">
-            {submitting ? "Submitting…" : "Open my free shop"}
+          <Button type="submit" disabled={submitting || uploading !== null || !photosReady} className="h-11 w-full rounded-full bg-[var(--brand-green)] font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)] disabled:opacity-50">
+            {submitting ? "Submitting…" : uploading ? "Uploading photo…" : photosReady ? "Open my free shop" : "Add both photos to open your shop"}
             {!submitting && <ArrowRight className="ml-1.5 h-4 w-4" />}
           </Button>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1 text-[11px] font-medium text-[var(--brand-green-deep)]">

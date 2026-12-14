@@ -137,7 +137,18 @@ function DashboardPage() {
           </div>
         </header>
 
-        <Tabs defaultValue={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "messages" ? "messages" : new URLSearchParams(window.location.search).get("tab") === "orders" ? "orders" : "products"} className="w-full">
+        {(!seller.logo_url || !seller.banner_url) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--brand-orange)]/50 bg-[oklch(0.98_0.02_70)] p-4 shadow-sm">
+            <p className="text-sm font-semibold text-[var(--brand-green-deep)]">
+              Add your {!seller.logo_url && !seller.banner_url ? "profile picture and cover photo" : !seller.logo_url ? "profile picture" : "cover photo"} so buyers recognise your shop — generic stores get skipped.
+            </p>
+            <Button asChild className="h-10 rounded-full bg-[var(--brand-orange)] px-4 font-semibold text-white hover:bg-[oklch(0.62_0.19_45)]">
+              <a href="/dashboard?tab=settings">Add photos</a>
+            </Button>
+          </div>
+        )}
+
+        <Tabs defaultValue={typeof window !== "undefined" && ["messages", "orders", "settings"].includes(new URLSearchParams(window.location.search).get("tab") ?? "") ? (new URLSearchParams(window.location.search).get("tab") as string) : "products"} className="w-full">
           <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border border-border bg-card p-1 shadow-sm">
             <TabsTrigger value="products" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Products</TabsTrigger>
             <TabsTrigger value="settings" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Store &amp; theme</TabsTrigger>
