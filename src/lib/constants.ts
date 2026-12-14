@@ -1,7 +1,7 @@
 export const BRAND = {
   name: "JFT STORES — MARKETPLACE",
   short: "JFT STORES",
-  tagline: "Highly Recommended — Join our active community and shop from verified independent stores. Many stores, one cart.",
+  tagline: "Negotiate the price. Pay protected. Many stores, one cart — shop small, live warm.",
   domain: "jftstores.lovable.app",
 } as const;
 
