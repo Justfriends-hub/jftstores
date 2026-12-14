@@ -60,13 +60,16 @@ export function GoogleOneTap() {
         },
       });
       if (buttonRef.current) {
+        // Styled to match the old redirect button: full width, pill,
+        // white, outline border, semibold (GIS controls its own text).
         window.google.accounts.id.renderButton(buttonRef.current, {
           type: "standard",
           theme: "outline",
           size: "large",
           shape: "pill",
           text: "continue_with",
-          width: buttonRef.current.offsetWidth || 320,
+          logo_alignment: "center",
+          width: Math.min(buttonRef.current.offsetWidth || 320, 400),
         });
       }
       window.google.accounts.id.prompt();
@@ -87,5 +90,16 @@ export function GoogleOneTap() {
   }, []);
 
   if (!CLIENT_ID) return null;
-  return <div ref={buttonRef} className="mb-3 flex w-full justify-center [&>div]:w-full" />;
+  // Shell matches the old button exactly: h-12, w-full, rounded-full,
+  // white bg, border, shadow-sm. GIS button (40px) sits centred inside.
+  return (
+    <div className="relative flex h-12 w-full items-center justify-center overflow-hidden rounded-full border border-border bg-white font-semibold shadow-sm">
+      {/* Fallback label behind GIS iframe (shows only if Google fails to load) */}
+      <span className="pointer-events-none absolute flex items-center text-sm">
+        <span className="mr-2 grid h-5 w-5 place-items-center rounded-full bg-[var(--brand-green)] text-[11px] font-bold text-white">G</span>
+        Continue with Google
+      </span>
+      <div ref={buttonRef} className="relative flex w-full justify-center [&>div]:w-full" />
+    </div>
+  );
 }
