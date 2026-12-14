@@ -137,7 +137,7 @@ function SearchPill({ className = "" }: { className?: string }) {
 }
 
 export function SiteHeader() {
-  const { user, isSeller, isAdmin, signOut } = useAuth();
+  const { user, hasStore, isAdmin, signOut } = useAuth();
   const { count } = useCart();
   const { total: unreadTotal } = useUnreadMessages();
 
@@ -213,10 +213,10 @@ export function SiteHeader() {
               <DropdownMenuContent align="end" className="w-56">
                 <div className="px-2 py-1.5 text-xs text-muted-foreground">{user.email}</div>
                 <DropdownMenuSeparator />
-                {isSeller ? (
+                {hasStore ? (
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard">
-                      <Store className="mr-2 h-4 w-4" /> My dashboard
+                      <Store className="mr-2 h-4 w-4" /> My store
                     </Link>
                   </DropdownMenuItem>
                 ) : (
@@ -226,6 +226,11 @@ export function SiteHeader() {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem asChild>
+                  <Link to="/orders">
+                    <ShoppingBag className="mr-2 h-4 w-4" /> My orders &amp; delivery
+                  </Link>
+                </DropdownMenuItem>
                 {isAdmin && (
                   <DropdownMenuItem asChild>
                     <Link to="/admin">
@@ -260,6 +265,7 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const { hasStore } = useAuth();
   return (
     <footer className="ankara-pattern mt-8 text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
@@ -294,13 +300,19 @@ export function SiteFooter() {
           <h4 className="text-sm font-bold tracking-wide">Sell with us</h4>
           <ul className="mt-3 space-y-2 text-sm text-white/75">
             <li>
-              <Link to="/sell" className="hover:text-white">
-                Open a free storefront
-              </Link>
+              {hasStore ? (
+                <Link to="/dashboard" className="hover:text-white">
+                  My store
+                </Link>
+              ) : (
+                <Link to="/sell" className="hover:text-white">
+                  Open a free storefront
+                </Link>
+              )}
             </li>
             <li>
-              <Link to="/login" className="hover:text-white">
-                Seller sign in
+              <Link to={hasStore ? "/dashboard" : "/login"} className="hover:text-white">
+                {hasStore ? "Store dashboard" : "Seller sign in"}
               </Link>
             </li>
           </ul>
@@ -330,7 +342,7 @@ export function SiteFooter() {
 
 /** Mobile bottom navigation — Option D phone view. */
 export function MobileBottomNav() {
-  const { user, isSeller } = useAuth();
+  const { user, hasStore } = useAuth();
   const { count } = useCart();
   const { pathname } = useLocation();
 
@@ -362,14 +374,14 @@ export function MobileBottomNav() {
           Cart
         </Link>
         <Link
-          to={isSeller ? "/dashboard" : "/sell"}
+          to={hasStore ? "/dashboard" : "/sell"}
           className={item(pathname.startsWith("/dashboard") || pathname.startsWith("/sell"))}
         >
           <Store className="h-5 w-5" />
-          My Shop
+          {hasStore ? "My store" : "Open store"}
         </Link>
         <Link
-          to={user ? (isSeller ? "/dashboard" : "/messages") : "/login"}
+          to={user ? (hasStore ? "/dashboard" : "/messages") : "/login"}
           className={item(pathname.startsWith("/login") || pathname.startsWith("/messages"))}
         >
           <User className="h-5 w-5" />
