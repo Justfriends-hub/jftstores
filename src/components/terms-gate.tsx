@@ -19,7 +19,7 @@ import {
 import { GoogleOneTap } from "@/components/google-one-tap";
 
 // Bump when the terms change materially — everyone is asked again.
-export const TERMS_VERSION = "2026-12-14-credit";
+export const TERMS_VERSION = "2026-12-14-cashback-pending";
 const STORAGE_KEY = "jft-terms-accepted";
 const CHANGE_EVENT = "jft-terms-changed";
 
@@ -86,7 +86,15 @@ export function TermsContent() {
           <li>You can negotiate: make an offer on a product and the seller can accept or decline it.</li>
           <li>An accepted offer becomes the agreed price for that item in your cart.</li>
           <li>The price shown for an item is the price you pay for that item at checkout, before any delivery fee or JFT credit applied. An offer is not a completed sale until you pay.</li>
-          <li>Pay through the website and you earn JFT credit worth 5% of the eligible amount, as shown at checkout, added to your account for your next order. Delivery fees and any part of an order paid with existing credit do not earn new credit. Credit cannot be cashed out and expires 90 days after it is earned.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>5% cashback on every purchase</h2>
+        <ul>
+          <li>Buyers get <strong>5% cashback credit on every single purchase paid through the JFT Stores website</strong> — every order, every time.</li>
+          <li>The credit is added to your account automatically after payment and you can use it on your next purchase at checkout.</li>
+          <li>Cashback is 5% of the eligible amount shown at checkout. Delivery fees and any part of an order paid with existing credit do not earn new credit.</li>
+          <li>Credit cannot be cashed out and expires 90 days after it is earned, so use it on your next order.</li>
         </ul>
       </div>
       <div>
@@ -109,6 +117,7 @@ export function TermsContent() {
         <h2>Selling and shop subscription</h2>
         <ul>
           <li>Your store, products and prices must be real and lawful. No counterfeit, stolen or prohibited items.</li>
+          <li>New stores start as <strong>pending review</strong>. While pending you can add products, photos and your theme in your dashboard; buyers cannot see the store yet. Once approved, everything you added shows to buyers.</li>
           <li>Opening a shop is free for the first month. After the free trial, keeping your shop live costs ₦5,000 per month or ₦50,000 per year, paid from your dashboard.</li>
           <li>If the trial or a paid period ends without payment, your shop is frozen: you can still see and manage it in your dashboard, but buyers cannot see your store or products until you renew.</li>
           <li>Keep your stock, prices, profile/cover photos and WhatsApp number up to date, fulfil paid orders promptly, and communicate honestly about delivery times.</li>
@@ -147,7 +156,7 @@ export function TermsDialog({
             Terms &amp; <em className="text-[var(--brand-orange)]">Conditions</em>
           </DialogTitle>
           <DialogDescription>
-            Please read and accept to continue. Negotiate the price — pay protected on JFT Stores.
+            Please read and accept to continue. Negotiate the price, pay protected, and get 5% cashback credit on every purchase paid through the website.
           </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2 outline-none" tabIndex={0}>

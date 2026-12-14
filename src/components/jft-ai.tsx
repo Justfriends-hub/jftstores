@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { isShopLive, liveShopOrFilter } from "@/lib/subscription";
+import { isShopPublic, liveShopOrFilter } from "@/lib/subscription";
 import { Link } from "@tanstack/react-router";
 import { Sparkles, X, Send, Store, ShoppingCart, Check, ArrowLeft, ChevronLeft, ChevronRight, Minus, Plus, Search, Bell, SlidersHorizontal } from "lucide-react";
 import { useCart } from "@/lib/cart";
@@ -136,11 +136,12 @@ export function JftAi() {
     void (async () => {
       const { data } = await supabase
         .from("products")
-        .select("id, name, price, images, category, description, seller_id, sellers(business_name, slug, whatsapp_number, trial_ends_at, subscription_period_end)")
+        .select("id, name, price, images, category, description, seller_id, sellers(business_name, slug, whatsapp_number, status, trial_ends_at, subscription_period_end)")
         .eq("is_active", true)
         .order("price", { ascending: true })
-        .limit(6);
-      if (data) setPicks((data as unknown as ProductHit[]).filter((p) => isShopLive((p as unknown as { sellers?: never }).sellers)));
+        .limit(24);
+      // Approved + live shops only — pending sellers' products 404 on click.
+      if (data) setPicks((data as unknown as ProductHit[]).filter((p) => isShopPublic((p as unknown as { sellers?: never }).sellers)).slice(0, 6));
     })();
   }, [open, picks.length]);
 
@@ -181,10 +182,10 @@ export function JftAi() {
 
     let query = supabase
       .from("products")
-      .select("id, name, price, images, category, description, seller_id, sellers(business_name, slug, whatsapp_number, trial_ends_at, subscription_period_end)")
+      .select("id, name, price, images, category, description, seller_id, sellers(business_name, slug, whatsapp_number, status, trial_ends_at, subscription_period_end)")
       .eq("is_active", true)
       .order("price", { ascending: cheapest || !!budget })
-      .limit(6);
+      .limit(24);
     if (budget) query = query.lte("price", baseFromDisplay(budget));
     if (terms.length) {
       const or = terms
@@ -194,9 +195,10 @@ export function JftAi() {
     }
     const { data } = await query;
     const products = ((data ?? []) as unknown as ProductHit[])
-      .filter((p) => isShopLive((p as unknown as { sellers?: never }).sellers))
+      .filter((p) => isShopPublic((p as unknown as { sellers?: never }).sellers))
       .filter((p) => !budget || displayPrice(Number(p.price)) <= budget)
-      .sort((a, b) => Number(a.price) - Number(b.price));
+      .sort((a, b) => Number(a.price) - Number(b.price))
+      .slice(0, 6);
 
     if (!products.length) {
       return {
