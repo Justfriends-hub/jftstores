@@ -41,3 +41,8 @@ export function categoryMatchTerms(category: string): string[] {
     const clean = category.replace(/[%_,]/g, "").trim();
   return [clean, ...(CATEGORY_EQUIVALENTS[clean] ?? [])];
 }
+
+export const PH_AREAS = [
+  "GRA", "Rumuola", "Trans Amadi", "Woji", "Choba", "Eleme", "Oyigbo",
+  "Ikwerre Road", "Ada George", "Rumuokoro", "PH Town", "Other Port Harcourt",
+] as const;

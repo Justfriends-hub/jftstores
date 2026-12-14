@@ -18,6 +18,8 @@ const verifySchema = z.object({
   customerEmail: z.string().trim().email().max(200),
   customerPhone: z.string().trim().min(4).max(40),
   deliveryAddress: z.string().trim().min(3).max(300),
+  deliveryArea: z.string().trim().min(2).max(60).optional(),
+  logisticsCompanyId: z.string().uuid().nullable().optional(),
   deliveryLat: z.number().min(-90).max(90).nullable().optional(),
   deliveryLng: z.number().min(-180).max(180).nullable().optional(),
   items: z.array(cartItemSchema).min(1).max(200),
@@ -85,12 +87,33 @@ async function resolveVerifiedItems(
  * Public helper for client: get the server-verified total in NGN
  * for the cart before initializing Paystack.
  */
+/** Server-verified delivery fee: approved company fee for area x store count. */
+async function resolveDeliveryFee(companyId: string | null | undefined, area: string | undefined, sellerCount: number) {
+  if (!companyId || !area) return { feePerStore: 0, deliveryTotal: 0, company: null as null | { id: string; user_id: string; name: string } };
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: feeRow } = await supabaseAdmin.from("logistics_fees")
+    .select("fee, logistics_companies(id, user_id, name, approved, active)")
+    .eq("company_id", companyId).eq("area", area).maybeSingle();
+  const company = feeRow?.logistics_companies as unknown as
+    { id: string; user_id: string; name: string; approved: boolean; active: boolean } | null;
+  if (!feeRow || !company?.approved || !company?.active)
+    throw new Error("Selected logistics company does not cover this area");
+  const feePerStore = Number(feeRow.fee);
+  return { feePerStore, deliveryTotal: feePerStore * sellerCount, company };
+}
+
 export const computeVerifiedTotal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: unknown) => z.object({ items: z.array(cartItemSchema).min(1).max(200) }).parse(d))
+  .validator((d: unknown) => z.object({
+    items: z.array(cartItemSchema).min(1).max(200),
+    deliveryArea: z.string().max(60).optional(),
+    logisticsCompanyId: z.string().uuid().nullable().optional(),
+  }).parse(d))
   .handler(async ({ data, context }) => {
     const { total } = await resolveVerifiedItems(context.userId, data.items);
-    return { total };
+    const sellerCount = new Set(data.items.map((i) => i.sellerId)).size;
+    const { deliveryTotal } = await resolveDeliveryFee(data.logisticsCompanyId, data.deliveryArea, sellerCount);
+    return { total: total + deliveryTotal, itemsTotal: total, deliveryTotal };
   });
 
 export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
@@ -120,7 +143,11 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
     const { total: expectedTotal, rows } = await resolveVerifiedItems(
       context.userId, data.items,
     );
-    const expectedKobo = Math.round(expectedTotal * 100);
+    const sellerCount = new Set(rows.map((r) => r.seller_id)).size;
+    const { feePerStore, deliveryTotal, company } = await resolveDeliveryFee(
+      data.logisticsCompanyId, data.deliveryArea, sellerCount);
+    const grandTotal = expectedTotal + deliveryTotal;
+    const expectedKobo = Math.round(grandTotal * 100);
     if (body.data.amount < expectedKobo) {
       throw new Error("Paid amount does not match verified cart total");
     }
@@ -139,7 +166,7 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
         customer_id: context.userId,
         customer_email: data.customerEmail,
         customer_name: data.customerName,
-        total_amount: expectedTotal,
+        total_amount: grandTotal,
         status: "paid",
         currency: "NGN",
         payment_provider: "paystack",
@@ -152,6 +179,32 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
     const itemsRows = rows.map((r) => ({ order_id: order.id, ...r }));
     const { error: itemsErr } = await supabaseAdmin.from("order_items").insert(itemsRows);
     if (itemsErr) throw new Error(itemsErr.message);
+
+    // Dispatch: one delivery job per store, to selected company (or open pool).
+    const dispatchRows = Array.from(new Set(rows.map((r) => r.seller_id))).map((sellerId) => ({
+      order_id: order.id, seller_id: sellerId, company_id: company?.id ?? null,
+      status: "pending", area: data.deliveryArea ?? null,
+      delivery_address: data.deliveryAddress, customer_phone: data.customerPhone,
+      delivery_fee: feePerStore,
+      commission: Math.round(feePerStore * 0.1 * 100) / 100,
+      company_earning: Math.round(feePerStore * 0.9 * 100) / 100,
+    }));
+    const { data: dispatched } = await supabaseAdmin.from("deliveries")
+      .insert(dispatchRows).select("id, tracking_code");
+    if (dispatched?.length) {
+      await supabaseAdmin.from("delivery_events").insert(dispatched.map((d) => ({
+        delivery_id: d.id, status: "pending",
+        note: company ? `Dispatch sent to ${company.name}` : "Waiting for a logistics company",
+        created_by: context.userId,
+      })));
+      if (company) {
+        await supabaseAdmin.from("notifications").insert({
+          user_id: company.user_id, title: "New delivery job",
+          body: `${data.deliveryArea ?? "Port Harcourt"} · ${data.deliveryAddress} · fee ₦${feePerStore.toLocaleString()} per store`,
+          url: "/logistics", type: "delivery",
+        });
+      }
+    }
 
     // Notify sellers with contact info
     const sellerIds = Array.from(new Set(rows.map((r) => r.seller_id)));
