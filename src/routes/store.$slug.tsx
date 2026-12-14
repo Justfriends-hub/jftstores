@@ -16,7 +16,7 @@ import { displayPrice } from "@/lib/cashback";
 
 type Theme = { slug: string; css_config: Record<string, string> };
 type Seller = {
-  id: string; slug: string; business_name: string; description: string | null;
+  id: string; user_id?: string; slug: string; business_name: string; description: string | null;
   logo_url: string | null; banner_url: string | null; category: string | null;
   status: string;
   themes: Theme | null;
@@ -33,19 +33,26 @@ export const Route = createFileRoute("/store/$slug")({
     const savedSlug = SAVED_SLUG_BY_CLEAN[params.slug] ?? params.slug;
     const { data: seller, error } = await supabase
       .from("sellers")
-      .select("id, slug, business_name, description, logo_url, banner_url, category, status, trial_ends_at, subscription_period_end, themes(slug, css_config)")
+      .select("id, user_id, slug, business_name, description, logo_url, banner_url, category, status, trial_ends_at, subscription_period_end, themes(slug, css_config)")
       .eq("slug", savedSlug)
-      .eq("status", "approved")
       .maybeSingle();
     if (error) throw error;
-    if (!seller || isShopFrozen(seller as never)) throw notFound();
+    if (!seller) throw notFound();
+    // Pending (incl. legacy null/active) shops are hidden from buyers, but
+    // the signed-in owner can preview exactly what buyers will see.
+    let ownerPreview = false;
+    if (seller.status !== "approved" || isShopFrozen(seller as never)) {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user || auth.user.id !== seller.user_id) throw notFound();
+      ownerPreview = true;
+    }
     const { data: products } = await supabase
       .from("products")
       .select("id, name, description, price, images, stock, category")
       .eq("seller_id", seller.id)
       .eq("is_active", true)
       .order("created_at", { ascending: false });
-    return { seller: seller as unknown as Seller, products: (products ?? []) as Product[] };
+    return { seller: seller as unknown as Seller, products: (products ?? []) as Product[], ownerPreview };
   },
   head: ({ params, loaderData }) => {
     const origin = typeof window !== "undefined" && window.location?.origin ? window.location.origin.replace(/\/$/, "") : "https://jftstores.shop";
@@ -97,7 +104,7 @@ export const Route = createFileRoute("/store/$slug")({
       },
     };
     // CRITICAL: empty stores are thin content — noindex but follow so Google doesn't waste crawl on 60k empty pages
-    const isEmpty = products.length === 0;
+    const isEmpty = products.length === 0 || !!loaderData?.ownerPreview;
     return {
       meta: [
         { title },
@@ -161,7 +168,7 @@ export const Route = createFileRoute("/store/$slug")({
 });
 
 function StorePage() {
-  const { seller, products: initialProducts } = Route.useLoaderData();
+  const { seller, products: initialProducts, ownerPreview } = Route.useLoaderData();
   const { user } = useAuth();
 
   // WhatsApp numbers are not readable by anonymous visitors (anti-scraping);
@@ -197,9 +204,10 @@ function StorePage() {
 
   // Log a visit (anon allowed by RLS)
   useEffect(() => {
+    if (ownerPreview) return;
     const source = new URLSearchParams(window.location.search).get("src") === "wa" ? "whatsapp" : "direct";
     supabase.from("store_visits").insert({ seller_id: seller.id, source }).then(() => undefined);
-  }, [seller.id]);
+  }, [seller.id, ownerPreview]);
 
   const { data: products } = useQuery({
     queryKey: ["products", seller.id],
@@ -219,6 +227,15 @@ function StorePage() {
 
   return (
     <PageShell>
+      {ownerPreview && (
+        <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+          <p className="rounded-3xl border border-[var(--brand-orange)]/60 bg-[oklch(0.98_0.02_70)] p-4 text-sm font-semibold text-[var(--brand-green-deep)]">
+            {seller.status === "approved"
+              ? "Owner preview — your shop is frozen, so buyers cannot see this page until you renew."
+              : "Owner preview — your store is pending review. Only you can see this page; buyers will see your store and products once it is approved."}
+          </p>
+        </div>
+      )}
       <div className={`store-theme store-body${seller.themes?.slug ? ` store-theme-${seller.themes.slug}` : ""}`} style={themeStyle}>
         {/* Store banner — exact JFT design */}
         <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
@@ -297,7 +314,7 @@ function StorePage() {
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {products.map((p) => (
-                <ProductCard key={p.id} product={p} seller={seller} theme={theme} whatsapp={whatsapp ?? null} />
+                <ProductCard key={p.id} product={p} seller={seller} theme={theme} whatsapp={whatsapp ?? null} preview={ownerPreview} />
               ))}
             </div>
           )}
@@ -327,7 +344,7 @@ function StorePage() {
   );
 }
 
-function ProductCard({ product, seller, whatsapp }: { product: Product; seller: Seller; theme: Record<string, string>; whatsapp: string | null }) {
+function ProductCard({ product, seller, whatsapp, preview = false }: { product: Product; seller: Seller; theme: Record<string, string>; whatsapp: string | null; preview?: boolean }) {
   const { items, add, setQty } = useCart();
   const inCart = items.find((i) => i.productId === product.id);
   const [wish, setWish] = useState(false);
@@ -407,11 +424,11 @@ function ProductCard({ product, seller, whatsapp }: { product: Product; seller: 
           ) : (
             <button
               onClick={handleAdd}
-              disabled={product.stock <= 0}
+              disabled={preview || product.stock <= 0}
               className="store-btn-primary inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--brand-green)] px-3 text-[13px] font-semibold text-white shadow-md shadow-green-900/20 transition hover:opacity-90 disabled:opacity-50"
             >
               <ShoppingBag className="h-4 w-4" />
-              {product.stock <= 0 ? "Sold out" : "Add to cart"}
+              {preview ? "Preview only" : product.stock <= 0 ? "Sold out" : "Add to cart"}
             </button>
           )}
           {whatsapp && (

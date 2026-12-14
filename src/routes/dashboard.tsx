@@ -16,7 +16,7 @@ import { baseFromDisplay } from "@/lib/cashback";
 import { UnreadBadge } from "@/components/unread-badge";
 import { useOnboarding } from "@/lib/onboarding";
 import { GlassOnboarding } from "@/components/onboarding/glass-onboarding";
-import { PackagePlus, Palette, MessageSquare, ShoppingBag } from "lucide-react";
+import { PackagePlus, Palette, MessageSquare, ShoppingBag, Clock, Eye } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sellerDeliveries } from "@/lib/deliveries.functions";
 import { DeliveryTimeline, type Delivery } from "@/components/delivery";
@@ -122,7 +122,7 @@ function DashboardPage() {
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-[var(--brand-green-deep)] shadow-sm">
                     <span className={`h-2 w-2 rounded-full ${seller.status === "approved" ? "bg-green-500" : "bg-[var(--brand-orange)]"}`} />
-                    Status: <span className="capitalize">{seller.status}</span>
+                    Status: {seller.status === "approved" ? "Approved — live" : seller.status === "rejected" ? "Rejected" : "Pending review"}
                   </span>
                   {seller.status === "approved" && (
                     <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[var(--brand-orange)] px-3 py-1 text-xs font-bold text-white shadow-sm">
@@ -130,18 +130,44 @@ function DashboardPage() {
                     </span>
                   )}
                 </div>
-                {seller.status !== "approved" && (
-                  <p className="mt-2 max-w-md text-xs text-white/90">✓ Your store is active and joining the highly recommended community — you'll be live momentarily. Add products and customise now so you launch strong.</p>
+                {seller.status !== "approved" && seller.status !== "rejected" && (
+                  <p className="mt-2 max-w-md text-xs text-white/90">Your store is pending review — add products, photos and your theme now; everything shows to buyers once approved.</p>
                 )}
               </div>
             </div>
             <Button asChild className="h-11 rounded-full bg-[var(--brand-orange)] px-5 font-semibold text-white shadow-md shadow-orange-950/30 hover:bg-[oklch(0.62_0.19_45)]">
-              <Link to="/store/$slug" params={{ slug: seller.slug }}>View storefront</Link>
+              <Link to="/store/$slug" params={{ slug: seller.slug }}>{seller.status === "approved" ? "View storefront" : "Preview my store (only you)"}</Link>
             </Button>
           </div>
         </header>
 
         <FrozenBanner seller={seller} />
+
+        {seller.status !== "approved" && seller.status !== "rejected" && (
+          <div className="rounded-3xl border border-[var(--brand-orange)]/60 bg-[oklch(0.98_0.02_70)] p-5 shadow-sm">
+            <p className="flex items-center gap-2 font-serif text-xl text-[var(--brand-green-deep)]">
+              <Clock className="h-5 w-5 text-[var(--brand-orange)]" /> Your store is pending review
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              We are reviewing your store. You do not need to wait: add your products, profile
+              and cover photos, and pick your theme now. Buyers cannot see your store or
+              products yet — once your store is approved, everything you added will show to
+              buyers automatically.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button asChild className="h-10 rounded-full bg-[var(--brand-orange)] px-4 font-semibold text-white hover:bg-[oklch(0.62_0.19_45)]">
+                <a href="/dashboard">Add products</a>
+              </Button>
+              <Button asChild variant="outline" className="h-10 rounded-full border-[var(--brand-green)] px-4 font-semibold text-[var(--brand-green-deep)]">
+                <a href="/dashboard?tab=settings">Photos &amp; theme</a>
+              </Button>
+              <Button asChild variant="outline" className="h-10 rounded-full border-[var(--brand-green)] px-4 font-semibold text-[var(--brand-green-deep)]">
+                <Link to="/store/$slug" params={{ slug: seller.slug }}><Eye className="mr-1.5 h-4 w-4" /> Preview my store</Link>
+              </Button>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">Preview is only visible to you while pending — your public shop link opens for buyers after approval.</p>
+          </div>
+        )}
 
         {(!seller.logo_url || !seller.banner_url) && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--brand-orange)]/50 bg-[oklch(0.98_0.02_70)] p-4 shadow-sm">
@@ -167,7 +193,7 @@ function DashboardPage() {
           </TabsList>
 
           <TabsContent value="products" className="mt-6">
-            <ProductManager sellerId={seller.id} />
+            <ProductManager sellerId={seller.id} shopPending={seller.status !== "approved"} />
           </TabsContent>
 
           <TabsContent value="settings" className="mt-6">
@@ -250,7 +276,7 @@ function DashboardOnboarding({ sellerStatus }: { sellerStatus: string }) {
         { icon: <ShoppingBag className="h-6 w-6" />, eyebrow: "Orders", title: "Fulfill in one click", desc: "Recent orders grouped by store. Mark fulfilled, track revenue.", accent: "linear-gradient(135deg, oklch(0.90 0.12 150), oklch(0.88 0.13 250))" },
       ]
     : [
-        { icon: <PackagePlus className="h-6 w-6" />, eyebrow: "Almost live", title: "Finish setup — you're joining the active community", desc: "You're about to go live in our highly recommended marketplace. Get RAG-ready on day one.", accent: "linear-gradient(135deg, oklch(0.88 0.13 250), oklch(0.92 0.10 85))", bullet: ["Add 3-5 products with photos", "Set WhatsApp number", "Pick a theme"] },
+        { icon: <PackagePlus className="h-6 w-6" />, eyebrow: "Pending review", title: "Your store is pending review", desc: "Add products, photos and your theme now while we review — everything shows to buyers once approved.", accent: "linear-gradient(135deg, oklch(0.88 0.13 250), oklch(0.92 0.10 85))", bullet: ["Add products with photos", "Set WhatsApp number", "Pick a theme"] },
       ];
   return <GlassOnboarding open={open} steps={steps as any} ctaLabel="Go to products" onComplete={complete} onSkip={complete} />;
 }

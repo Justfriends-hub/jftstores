@@ -38,9 +38,9 @@ function HelpPage() {
       <div>
         <h2>Do I get anything back when I pay on JFT?</h2>
         <p>
-          Yes — pay through the website and 5% comes back to you as JFT credit in your
-          account, automatically after payment, ready to use on your next order. Credit
-          expires after 90 days and cannot be cashed out.
+          Yes — you get 5% cashback credit on every single purchase paid through the
+          website. It lands in your account automatically after payment, ready to use on
+          your next order. Credit expires after 90 days and cannot be cashed out.
         </p>
       </div>
       <div>
@@ -55,7 +55,9 @@ function HelpPage() {
         <h2>How do I open a shop?</h2>
         <p>
           Create a free account, then <Link to="/sell" className="font-bold text-[var(--brand-orange)] hover:underline">open your storefront</Link>.
-          Add your products, set your WhatsApp number, and share your shop link.
+          Your store starts pending review: you can add products, photos and your theme
+          straight away while it is being reviewed, and everything you added shows to
+          buyers once your store is approved.
         </p>
       </div>
       <div>

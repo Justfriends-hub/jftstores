@@ -170,6 +170,10 @@ function SellPage() {
         logo_url: logoUrl,
         banner_url: coverUrl,
         theme_id: themeId,
+        // Explicit: new shops start pending admin approval (DB column has
+        // no default, so omitting this left status null — invisible to
+        // the approval flow and inconsistent everywhere status is read).
+        status: "pending",
       })
       .select("id,business_name,slug,status")
       .single();
@@ -196,13 +200,15 @@ function SellPage() {
             <div className="mt-3">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-[var(--brand-green-deep)] shadow-sm">
                 <span className={`h-2 w-2 rounded-full ${seller.status === "approved" ? "bg-green-500" : "bg-[var(--brand-orange)]"}`} />
-                Status: <span className="capitalize">{seller.status}</span>
+                Status: {seller.status === "approved" ? "Approved — live" : seller.status === "rejected" ? "Rejected" : "Pending review"}
               </span>
             </div>
           </header>
-          {seller.status === "pending" && (
-            <p className="mt-4 rounded-3xl border border-border bg-card p-4 text-sm shadow-sm">
-              An admin will review and approve your shop shortly. You can already start adding products from your dashboard.
+          {seller.status !== "approved" && seller.status !== "rejected" && (
+            <p className="mt-4 rounded-3xl border border-[var(--brand-orange)]/50 bg-[oklch(0.98_0.02_70)] p-4 text-sm shadow-sm">
+              <strong>Your store is pending review.</strong> You can add products, photos and
+              your theme from your dashboard right now while it is being reviewed. Buyers
+              cannot see your store yet — once approved, everything you added shows to buyers.
             </p>
           )}
           <div className="mt-5 flex flex-wrap gap-3">
@@ -210,7 +216,7 @@ function SellPage() {
               <Link to="/dashboard">Go to my dashboard</Link>
             </Button>
             <Button asChild variant="outline" className="h-11 rounded-full border-[var(--brand-green)] px-5 font-semibold text-[var(--brand-green-deep)] hover:bg-[oklch(0.95_0.03_150)]">
-              <Link to="/store/$slug" params={{ slug: seller.slug }}>View my storefront</Link>
+              <Link to="/store/$slug" params={{ slug: seller.slug }}>{seller.status === "approved" ? "View my storefront" : "Preview my store (only you)"}</Link>
             </Button>
           </div>
         </section>

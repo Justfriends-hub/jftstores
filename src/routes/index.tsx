@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { isShopLive, liveShopOrFilter } from "@/lib/subscription";
+import { isShopPublic, liveShopOrFilter } from "@/lib/subscription";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
 import {
@@ -224,13 +224,17 @@ function HomePage() {
         seller_id: string;
         compare_at_price?: number | null;
       };
+      // Fetch a wider pool, then keep only products buyers can actually
+      // open: seller admin-approved + inside trial/paid period (the same
+      // gate /product/$id and /store/$slug enforce). Pending sellers'
+      // products must never list here — they 404 on click.
       let rows: Row[] = [];
       const withCompare = await supabase
         .from("products")
         .select("id, name, price, compare_at_price, images, seller_id")
         .eq("is_active", true)
         .order("created_at", { ascending: false })
-        .limit(8);
+        .limit(40);
       if (!withCompare.error && withCompare.data) {
         rows = withCompare.data as Row[];
       } else {
@@ -239,16 +243,19 @@ function HomePage() {
           .select("id, name, price, images, seller_id")
           .eq("is_active", true)
           .order("created_at", { ascending: false })
-          .limit(8);
+          .limit(40);
         if (plain.error) throw plain.error;
         rows = (plain.data ?? []) as Row[];
       }
       const sellerIds = [...new Set(rows.map((p) => p.seller_id).filter(Boolean))];
       const { data: sellers } = sellerIds.length
-        ? await supabase.from("sellers").select("id, business_name, slug, trial_ends_at, subscription_period_end").in("id", sellerIds)
-        : { data: [] as { id: string; business_name: string; slug: string }[] };
+        ? await supabase.from("sellers").select("id, business_name, slug, status, trial_ends_at, subscription_period_end").in("id", sellerIds)
+        : { data: [] as { id: string; business_name: string; slug: string; status: string | null; trial_ends_at: string | null; subscription_period_end: string | null }[] };
       const byId = new Map((sellers ?? []).map((s) => [s.id, s]));
-      return rows.filter((p) => isShopLive(byId.get(p.seller_id))).map((p) => ({ ...p, seller: byId.get(p.seller_id) ?? null }));
+      return rows
+        .filter((p) => isShopPublic(byId.get(p.seller_id)))
+        .slice(0, 8)
+        .map((p) => ({ ...p, seller: byId.get(p.seller_id) ?? null }));
     },
   });
 
