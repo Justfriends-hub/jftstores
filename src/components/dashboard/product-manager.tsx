@@ -32,7 +32,18 @@ type Product = {
 };
 
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
-const MAX = 5 * 1024 * 1024;
+// Photos are shrunk on the phone before upload, so big camera files are
+// fine — this only stops absurd picks.
+const MAX = 25 * 1024 * 1024;
+
+type PendingUpload = {
+  id: string;
+  file: File;
+  previewUrl: string;
+  status: "preparing" | "uploading" | "error";
+  percent: number;
+  error?: string;
+};
 
 export function ProductManager({ sellerId, shopPending = false }: { sellerId: string; shopPending?: boolean }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -166,7 +177,8 @@ function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = fals
   const [minPrice, setMinPrice] = useState("");
   const [autoAccept, setAutoAccept] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [pending, setPending] = useState<PendingUpload[]>([]);
+  const uploading = pending.some((p) => p.status !== "error");
   const priceDropPush = useServerFn(sendPriceDropPush);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -185,24 +197,57 @@ function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = fals
     })();
   }, [product]);
 
-  async function uploadFiles(files: FileList) {
-    setUploading(true);
-    const uploaded: string[] = [];
-    for (const f of Array.from(files).slice(0, 8 - images.length)) {
-      if (!ALLOWED.includes(f.type)) { toast.error(`${f.name}: must be jpg/png/webp`); continue; }
-      if (f.size > MAX) { toast.error(`${f.name}: max 5MB`); continue; }
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user?.id) { toast.error("Not signed in"); continue; }
-      try {
-        // Every new goods photo goes to Cloudinary, not Supabase storage.
-        uploaded.push(await uploadProductImage(f));
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Image upload failed");
-        continue;
-      }
+  function patchPending(id: string, patch: Partial<PendingUpload>) {
+    setPending((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  }
+
+  async function runUpload(entry: PendingUpload) {
+    patchPending(entry.id, { status: "preparing", percent: 0, error: undefined });
+    try {
+      // Every new goods photo goes to Cloudinary, not Supabase storage.
+      // Shrunk on the phone first; progress % shown on its tile.
+      const url = await uploadProductImage(entry.file, {
+        onUploadStart: () => patchPending(entry.id, { status: "uploading" }),
+        onProgress: (percent) => patchPending(entry.id, { percent }),
+      });
+      URL.revokeObjectURL(entry.previewUrl);
+      setPending((prev) => prev.filter((p) => p.id !== entry.id));
+      setImages((prev) => (prev.length < 8 ? [...prev, url] : prev));
+    } catch (e) {
+      patchPending(entry.id, {
+        status: "error",
+        error: e instanceof Error ? e.message : "Image upload failed",
+      });
     }
-    setImages((prev) => [...prev, ...uploaded]);
-    setUploading(false);
+  }
+
+  async function uploadFiles(files: FileList) {
+    const room = 8 - images.length - pending.length;
+    if (room <= 0) return toast.error("Max 8 images");
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user?.id) return toast.error("Not signed in");
+    const entries: PendingUpload[] = [];
+    for (const f of Array.from(files).slice(0, room)) {
+      const heic = /image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name);
+      if (!ALLOWED.includes(f.type) && !heic) { toast.error(`${f.name}: must be jpg/png/webp`); continue; }
+      if (f.size > MAX) { toast.error(`${f.name}: photo too large (max 25MB)`); continue; }
+      entries.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        file: f,
+        previewUrl: URL.createObjectURL(f),
+        status: "preparing",
+        percent: 0,
+      });
+    }
+    if (!entries.length) return;
+    setPending((prev) => [...prev, ...entries]);
+    // One at a time — parallel uploads on slow data starve each other.
+    for (const entry of entries) await runUpload(entry);
+  }
+
+  function removePending(entry: PendingUpload) {
+    URL.revokeObjectURL(entry.previewUrl);
+    setPending((prev) => prev.filter((p) => p.id !== entry.id));
   }
 
   async function save() {
@@ -303,15 +348,50 @@ function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = fals
                   </button>
                 </div>
               ))}
-              {images.length < 8 && (
+              {pending.map((p) => (
+                <div key={p.id} className="relative h-20 w-20 rounded-md overflow-hidden border">
+                  <img src={p.previewUrl} alt="" className="h-full w-full object-cover opacity-50" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-background/40 px-1 text-center">
+                    {p.status === "error" ? (
+                      <>
+                        <span className="text-[10px] font-semibold text-destructive">Failed</span>
+                        <button type="button" onClick={() => void runUpload(p)}
+                          className="rounded-full bg-background px-2 py-0.5 text-[10px] font-semibold border">
+                          Retry
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-xs font-bold">
+                          {p.status === "preparing" ? "Preparing…" : `${p.percent}%`}
+                        </span>
+                        <span className="h-1 w-12 overflow-hidden rounded-full bg-muted">
+                          <span className="block h-full bg-[var(--brand-green-deep)] transition-all"
+                            style={{ width: `${p.status === "preparing" ? 8 : p.percent}%` }} />
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <button type="button" onClick={() => removePending(p)} aria-label="Remove photo"
+                    className="absolute top-0.5 right-0.5 bg-background/80 rounded-full p-0.5">
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+              {images.length + pending.length < 8 && (
                 <button type="button" onClick={() => fileRef.current?.click()}
                   className="h-20 w-20 rounded-md border-2 border-dashed text-xs text-muted-foreground hover:border-foreground/40">
-                  {uploading ? "…" : "+ Add"}
+                  + Add
                 </button>
               )}
             </div>
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden"
-              onChange={(e) => e.target.files && uploadFiles(e.target.files)} />
+            {pending.some((p) => p.status === "error") && (
+              <p className="mt-1 text-[11px] text-destructive">
+                {pending.find((p) => p.status === "error")?.error}
+              </p>
+            )}
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple className="hidden"
+              onChange={(e) => { if (e.target.files) void uploadFiles(e.target.files); e.target.value = ""; }} />
           </div>
           <div className="rounded-xl border border-dashed border-border p-3 space-y-2">
             <div>
