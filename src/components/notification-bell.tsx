@@ -159,7 +159,14 @@ export function NotificationBell() {
                 const body = (
                   <div className={`px-3 py-2.5 border-b last:border-0 ${!n.is_read ? "bg-muted/40" : ""}`}>
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-medium leading-tight">{n.title}</p>
+                      <p className="flex items-center gap-1.5 text-sm font-medium leading-tight">
+                        {n.title}
+                        {n.type === "price_drop" && (
+                          <span className="rounded-full bg-[var(--brand-orange)] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">
+                            Price drop
+                          </span>
+                        )}
+                      </p>
                       <span className="text-[10px] text-muted-foreground whitespace-nowrap">{timeAgo(n.created_at)}</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.body}</p>
