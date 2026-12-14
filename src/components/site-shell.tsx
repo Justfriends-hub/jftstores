@@ -213,6 +213,11 @@ export function SiteHeader() {
               <DropdownMenuContent align="end" className="w-56">
                 <div className="px-2 py-1.5 text-xs text-muted-foreground">{user.email}</div>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/account">
+                    <User className="mr-2 h-4 w-4" /> My account
+                  </Link>
+                </DropdownMenuItem>
                 {hasStore ? (
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard">
@@ -381,8 +386,8 @@ export function MobileBottomNav() {
           {hasStore ? "My store" : "Open store"}
         </Link>
         <Link
-          to={user ? (hasStore ? "/dashboard" : "/messages") : "/login"}
-          className={item(pathname.startsWith("/login") || pathname.startsWith("/messages"))}
+          to={user ? "/account" : "/login"}
+          className={item(pathname.startsWith("/account") || pathname.startsWith("/login"))}
         >
           <User className="h-5 w-5" />
           Account

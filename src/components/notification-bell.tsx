@@ -8,7 +8,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { markNotificationRead, markAllNotificationsRead } from "@/lib/notifications.functions";
+import { markNotificationRead, markAllNotificationsRead, getEmailNotificationPref, setEmailNotificationPref } from "@/lib/notifications.functions";
 import { pushSupported, ensureServiceWorker, subscribeToPush } from "@/lib/push";
 
 type N = {
@@ -37,6 +37,13 @@ export function NotificationBell() {
   const markAll = useServerFn(markAllNotificationsRead);
   const [pushState, setPushState] = useState<"unsupported" | "off" | "on" | "blocked">("unsupported");
   const [busy, setBusy] = useState(false);
+  const [emailOn, setEmailOn] = useState<boolean | null>(null);
+  const getEmailPref = useServerFn(getEmailNotificationPref);
+  const setEmailPref = useServerFn(setEmailNotificationPref);
+  useEffect(() => {
+    if (!user || !open || emailOn !== null) return;
+    void getEmailPref({}).then((r) => setEmailOn(r.enabled)).catch(() => setEmailOn(true));
+  }, [user, open, emailOn, getEmailPref]);
 
   useEffect(() => {
     if (!user || !pushSupported()) return;
@@ -184,6 +191,17 @@ export function NotificationBell() {
               })}
             </ul>
           )}
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
+          <p className="text-xs text-muted-foreground">Email notifications</p>
+          <Button size="sm" variant="ghost" className="h-7 rounded-full text-xs"
+            onClick={async () => {
+              const next = !(emailOn ?? true);
+              setEmailOn(next);
+              try { await setEmailPref({ data: { enabled: next } }); } catch { setEmailOn(!next); }
+            }}>
+            {emailOn === null ? "…" : emailOn ? "On" : "Off"}
+          </Button>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
