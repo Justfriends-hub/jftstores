@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+// import { lovable } from "@/integrations/lovable"; // commented out with redirect Google button (Mark, 14 Dec) — One Tap is the Google button now
 import { useAuth } from "@/lib/auth";
 import { GoogleOneTap } from "@/components/google-one-tap";
 import { getSeoOrigin } from "@/lib/seo";
@@ -111,11 +111,13 @@ function RegisterPage() {
     toast.success("Check your email to confirm your account.");
   };
 
-  const onGoogle = async () => {
-    const origin = window.location.origin;
-    const { error } = await lovable.auth.signInWithOAuth("google", { redirect_uri: origin });
-    if (error) toast.error(error instanceof Error ? error.message : "Google sign-in failed");
-  };
+  /* Redirect Google button commented out (Mark, 14 Dec) — keep One Tap (shows jftstores.shop)
+  //   const onGoogle = async () => {
+  //     const origin = window.location.origin;
+  //     const { error } = await lovable.auth.signInWithOAuth("google", { redirect_uri: origin });
+  //     if (error) toast.error(error instanceof Error ? error.message : "Google sign-in failed");
+  //   };
+  */
 
   return (
     <PageShell auth>
@@ -131,10 +133,12 @@ function RegisterPage() {
 
         <div className="mt-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
         <GoogleOneTap />
+        {/* Redirect Google button commented out (Mark, 14 Dec) — One Tap above shows jftstores.shop
         <Button onClick={onGoogle} variant="outline" className="h-12 w-full rounded-full bg-white font-semibold shadow-sm">
           <span className="mr-2 grid h-5 w-5 place-items-center rounded-full bg-[var(--brand-green)] text-[11px] font-bold text-white">G</span>
           Continue with Google
         </Button>
+        */}
 
         <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
           <div className="h-px flex-1 bg-border" /> OR <div className="h-px flex-1 bg-border" />
