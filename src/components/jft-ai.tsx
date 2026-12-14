@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isShopLive, liveShopOrFilter } from "@/lib/subscription";
 import { Link } from "@tanstack/react-router";
 import { Sparkles, X, Send, Store, ShoppingCart, Check, ArrowLeft, ChevronLeft, ChevronRight, Minus, Plus, Search, Bell, SlidersHorizontal } from "lucide-react";
 import { useCart } from "@/lib/cart";
@@ -73,8 +74,8 @@ const KNOWLEDGE: Array<{ test: RegExp; text: string }> = [
     text: "After checkout, the seller confirms your order and arranges delivery with you. Message the seller on WhatsApp or in Messages with your payment reference to follow up on your order.",
   },
   {
-    test: /coupon|promo|voucher|loyalty|points/,
-    text: "Coupons are not live yet. Right now the best way to save is Negotiate Price in your cart — make the seller an offer and your total updates if they accept.",
+    test: /promo|voucher|loyalty|points/,
+    text: "Promo codes are not live yet. Right now the best way to save is Negotiate Price in your cart — make the seller an offer and your total updates if they accept.",
   },
   {
     test: /categor|what.*sell|kind of.*product/,
@@ -134,11 +135,11 @@ export function JftAi() {
     void (async () => {
       const { data } = await supabase
         .from("products")
-        .select("id, name, price, images, category, description, seller_id, sellers(business_name, slug, whatsapp_number)")
+        .select("id, name, price, images, category, description, seller_id, sellers(business_name, slug, whatsapp_number, trial_ends_at, subscription_period_end)")
         .eq("is_active", true)
         .order("price", { ascending: true })
         .limit(6);
-      if (data) setPicks(data as unknown as ProductHit[]);
+      if (data) setPicks((data as unknown as ProductHit[]).filter((p) => isShopLive((p as unknown as { sellers?: never }).sellers)));
     })();
   }, [open, picks.length]);
 
@@ -156,7 +157,7 @@ export function JftAi() {
     if (wantsSell) {
       return {
         role: "ai",
-        text: "Opening a shop is free. Create an account, tap Sell, add your products and WhatsApp number, and share your shop link. Tap a chip below or ask me for products.",
+        text: "Opening a shop is free for the first month. After that it is ₦5,000/month or ₦50,000/year — if unpaid, the shop freezes (hidden from buyers) until renewed. Create an account, tap Sell, add your products and WhatsApp number, and share your shop link.",
       };
     }
 
@@ -165,6 +166,7 @@ export function JftAi() {
         .from("sellers")
         .select("business_name, slug, category")
         .eq("status", "approved")
+        .or(liveShopOrFilter())
         .limit(10);
       const stores = (data ?? []) as StoreHit[];
       return stores.length
@@ -178,7 +180,7 @@ export function JftAi() {
 
     let query = supabase
       .from("products")
-      .select("id, name, price, images, category, description, seller_id, sellers(business_name, slug, whatsapp_number)")
+      .select("id, name, price, images, category, description, seller_id, sellers(business_name, slug, whatsapp_number, trial_ends_at, subscription_period_end)")
       .eq("is_active", true)
       .order("price", { ascending: cheapest || !!budget })
       .limit(6);
@@ -191,6 +193,7 @@ export function JftAi() {
     }
     const { data } = await query;
     const products = ((data ?? []) as unknown as ProductHit[])
+      .filter((p) => isShopLive((p as unknown as { sellers?: never }).sellers))
       .filter((p) => !budget || Number(p.price) <= budget)
       .sort((a, b) => Number(a.price) - Number(b.price));
 
