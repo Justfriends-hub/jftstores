@@ -972,10 +972,43 @@ export type Database = {
           },
         ]
       }
+      seller_category_edits: {
+        Row: {
+          categories: string[]
+          created_at: string
+          id: string
+          seller_id: string
+          source: string
+        }
+        Insert: {
+          categories?: string[]
+          created_at?: string
+          id?: string
+          seller_id: string
+          source?: string
+        }
+        Update: {
+          categories?: string[]
+          created_at?: string
+          id?: string
+          seller_id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_category_edits_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sellers: {
         Row: {
           banner_url: string | null
           business_name: string
+          categories: string[]
           category: string | null
           created_at: string
           description: string | null
@@ -999,6 +1032,7 @@ export type Database = {
         Insert: {
           banner_url?: string | null
           business_name: string
+          categories?: string[]
           category?: string | null
           created_at?: string
           description?: string | null
@@ -1022,6 +1056,7 @@ export type Database = {
         Update: {
           banner_url?: string | null
           business_name?: string
+          categories?: string[]
           category?: string | null
           created_at?: string
           description?: string | null
