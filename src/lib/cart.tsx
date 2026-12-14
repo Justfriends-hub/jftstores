@@ -52,7 +52,8 @@ type CartState = {
 };
 
 const CartContext = createContext<CartState | undefined>(undefined);
-const KEY = "jfts.cart.v1";
+// v2: cart prices are buyer/display prices (base + 10% markup).
+const KEY = "jfts.cart.v2";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);

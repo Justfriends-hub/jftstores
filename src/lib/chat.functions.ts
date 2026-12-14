@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { baseFromDisplay, displayPrice } from "@/lib/cashback";
 
 const uuid = z.string().uuid();
 
@@ -133,9 +134,10 @@ export const sendOffer = createServerFn({ method: "POST" })
       .eq("id", data.productId)
       .maybeSingle();
     if (!product || product.seller_id !== conv.seller_id) throw new Error("Product not found");
-    const original = Number(product.price);
+    // Offers are buyer/display amounts (base + 10%); seller receives offer / 1.10.
+    const original = displayPrice(Number(product.price));
     if (data.newPrice <= 0 || data.newPrice > original) {
-      throw new Error("Offer must be greater than 0 and less than the original price");
+      throw new Error("Offer must be greater than 0 and no more than the listed price");
     }
 
     const { data: neg, error: negErr } = await sb
@@ -251,7 +253,8 @@ export const makeBuyerOffer = createServerFn({ method: "POST" })
     if (!product || product.seller_id !== conv.seller_id || !product.is_active) {
       throw new Error("Product not found");
     }
-    const original = Number(product.price);
+    // Buyer offers against the displayed price (base + 10%).
+    const original = displayPrice(Number(product.price));
     if (data.offerPrice <= 0 || data.offerPrice >= original) {
       throw new Error("Offer must be greater than 0 and less than the listed price");
     }
@@ -263,7 +266,8 @@ export const makeBuyerOffer = createServerFn({ method: "POST" })
       .select("min_price, auto_accept")
       .eq("product_id", data.productId)
       .maybeSingle();
-    const autoAccepted = !!settings?.auto_accept && data.offerPrice >= Number(settings.min_price);
+    // Secret minimum is a seller BASE amount: auto-close when offer / 1.10 >= min.
+    const autoAccepted = !!settings?.auto_accept && baseFromDisplay(data.offerPrice) >= Number(settings.min_price);
     const status = autoAccepted ? "accepted" : "pending";
 
     const { data: neg, error: negErr } = await supabaseAdmin
@@ -317,7 +321,7 @@ export const makeBuyerOffer = createServerFn({ method: "POST" })
       await supabaseAdmin.from("notifications").insert({
         user_id: sellerUser,
         title: autoAccepted ? "Offer accepted automatically" : "New price offer",
-        body: `${product.name}: ₦${data.offerPrice.toLocaleString()}${autoAccepted ? " — deal closed" : ""}`,
+        body: `${product.name}: buyer offers ₦${data.offerPrice.toLocaleString()} — you receive ₦${baseFromDisplay(data.offerPrice).toLocaleString()}${autoAccepted ? " — deal closed" : ""}`,
         url: "/dashboard",
         type: "offer",
       });
@@ -325,7 +329,7 @@ export const makeBuyerOffer = createServerFn({ method: "POST" })
         const { sendPushToUsers } = await import("./push.server");
         await sendPushToUsers([sellerUser], {
           title: autoAccepted ? "Offer accepted automatically" : "New price offer",
-          body: `${product.name}: ₦${data.offerPrice.toLocaleString()}`,
+          body: `${product.name}: buyer offers ₦${data.offerPrice.toLocaleString()} — you receive ₦${baseFromDisplay(data.offerPrice).toLocaleString()}`,
           url: "/dashboard",
           tag: `offer-${neg.id}`,
         });

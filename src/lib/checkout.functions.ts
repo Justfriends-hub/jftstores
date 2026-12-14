@@ -3,6 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { isShopFrozen } from "@/lib/subscription";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { baseFromDisplay, creditEarnedForBase, displayPrice, round2 } from "@/lib/cashback";
+import { creditBalance, earnCredit, spendCredit } from "@/lib/cashback.functions";
 
 const cartItemSchema = z.object({
   productId: z.string().uuid(),
@@ -24,6 +26,7 @@ const verifySchema = z.object({
   deliveryLat: z.number().min(-90).max(90).nullable().optional(),
   deliveryLng: z.number().min(-180).max(180).nullable().optional(),
   items: z.array(cartItemSchema).min(1).max(200),
+  useCredit: z.boolean().optional(),
 });
 
 /**
@@ -68,16 +71,24 @@ async function resolveVerifiedItems(
     }
   }
 
-  let total = 0;
+  // Markup model: products.price is the seller BASE. Buyer pays
+  // displayPrice(base) = base x 1.10 (whole ₦). Negotiated prices are
+  // buyer/display amounts; seller receives offer / 1.10. Server-side
+  // authoritative — client-sent prices are never trusted.
+  let total = 0; // buyer/display items total
+  let baseTotal = 0; // seller base total (credit earn basis)
   const rows = items.map((i) => {
     const p = pmap.get(i.productId);
     if (!p) throw new Error(`Product not found: ${i.productId}`);
     if (p.seller_id !== i.sellerId) throw new Error("Item/seller mismatch");
-    const original = Number(p.price);
+    const base = Number(p.price);
+    const original = displayPrice(base);
     const key = `${i.productId}:${i.sellerId}`;
     const neg = validNegs.get(key);
-    const effective = neg ? neg.price : original;
+    const effective = neg && neg.price < original ? neg.price : original;
+    const sellerUnit = neg && neg.price < original ? baseFromDisplay(neg.price) : base;
     total += effective * i.quantity;
+    baseTotal += sellerUnit * i.quantity;
     return {
       product_id: i.productId,
       seller_id: i.sellerId,
@@ -85,12 +96,14 @@ async function resolveVerifiedItems(
       quantity: i.quantity,
       price_at_purchase: effective,
       original_price: original,
-      negotiated_price: neg ? neg.price : null,
-      price_reduction: neg ? original - neg.price : null,
-      negotiation_id: neg?.id ?? null,
+      negotiated_price: neg && neg.price < original ? neg.price : null,
+      price_reduction: neg && neg.price < original ? round2(original - neg.price) : null,
+      negotiation_id: neg && neg.price < original ? neg.id : null,
+      commission_amount: round2((effective - sellerUnit) * i.quantity),
+      seller_net: round2(sellerUnit * i.quantity),
     };
   });
-  return { total, rows };
+  return { total: round2(total), baseTotal: round2(baseTotal), rows };
 }
 
 /**
@@ -119,13 +132,22 @@ export const computeVerifiedTotal = createServerFn({ method: "POST" })
     items: z.array(cartItemSchema).min(1).max(200),
     deliveryArea: z.string().max(60).optional(),
     logisticsCompanyId: z.string().uuid().nullable().optional(),
+    useCredit: z.boolean().optional(),
     }).parse(d))
   .handler(async ({ data, context }) => {
-    const { total, rows } = await resolveVerifiedItems(context.userId, data.items);
+    const { total, baseTotal, rows } = await resolveVerifiedItems(context.userId, data.items);
     const sellerCount = new Set(data.items.map((i) => i.sellerId)).size;
     const { deliveryTotal } = await resolveDeliveryFee(data.logisticsCompanyId, data.deliveryArea, sellerCount);
     void rows;
-    return { total: total + deliveryTotal, itemsTotal: total, deliveryTotal, discount: 0 };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const balance = await creditBalance(supabaseAdmin as never, context.userId);
+    const creditApplied = data.useCredit ? Math.min(balance, total) : 0;
+    return {
+      total: round2(total - creditApplied + deliveryTotal),
+      itemsTotal: total, deliveryTotal, discount: creditApplied,
+      creditBalance: balance, creditApplied,
+      creditEarned: creditEarnedForBase(total > 0 ? baseTotal * ((total - creditApplied) / total) : 0),
+    };
   });
 
 export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
@@ -152,13 +174,22 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { total: expectedTotal, rows } = await resolveVerifiedItems(
+    const { total: expectedTotal, baseTotal, rows } = await resolveVerifiedItems(
       context.userId, data.items,
     );
     const sellerCount = new Set(rows.map((r) => r.seller_id)).size;
     const { feePerStore, deliveryTotal, company } = await resolveDeliveryFee(
       data.logisticsCompanyId, data.deliveryArea, sellerCount);
-    const grandTotal = expectedTotal + deliveryTotal;
+    // Duplicate verify (retry/refresh): never create or credit twice.
+    const { data: existing } = await supabaseAdmin.from("orders")
+      .select("id, credit_earned").eq("payment_reference", data.reference).maybeSingle();
+    if (existing) return { ok: true, orderId: existing.id, duplicate: true, creditEarned: Number((existing as {credit_earned?:number}).credit_earned ?? 0) };
+
+    const balance = await creditBalance(supabaseAdmin as never, context.userId);
+    const creditApplied = data.useCredit ? Math.min(balance, expectedTotal) : 0;
+    const creditEarned = creditEarnedForBase(expectedTotal > 0 ? baseTotal * ((expectedTotal - creditApplied) / expectedTotal) : 0);
+    const commissionTotal = round2(rows.reduce((sum, r) => sum + r.commission_amount, 0));
+    const grandTotal = round2(expectedTotal - creditApplied + deliveryTotal);
     const expectedKobo = Math.round(grandTotal * 100);
     if (body.data.amount < expectedKobo) {
       throw new Error("Paid amount does not match verified cart total");
@@ -171,6 +202,11 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
         customer_email: data.customerEmail,
         customer_name: data.customerName,
         total_amount: grandTotal,
+        items_subtotal: expectedTotal,
+        delivery_total: deliveryTotal,
+        credit_applied: creditApplied,
+        credit_earned: creditEarned,
+        commission_total: commissionTotal,
         status: "paid",
         currency: "NGN",
         payment_provider: "paystack",
@@ -181,8 +217,19 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
     if (orderErr || !order) throw new Error(orderErr?.message ?? "Failed to create order");
 
     const itemsRows = rows.map((r) => ({ order_id: order.id, ...r }));
-    const { error: itemsErr } = await supabaseAdmin.from("order_items").insert(itemsRows);
+    const { error: itemsErr } = await supabaseAdmin.from("order_items").insert(itemsRows as never);
     if (itemsErr) throw new Error(itemsErr.message);
+
+    // Credit: spend first (validated above), then earn 5% of seller base paid.
+    await spendCredit(supabaseAdmin as never, context.userId, order.id, creditApplied);
+    await earnCredit(supabaseAdmin as never, context.userId, order.id, creditEarned);
+    if (creditEarned > 0) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id: context.userId, title: "You earned JFT credit 🎉",
+        body: `₦${creditEarned.toLocaleString()} credit is in your account — use it on your next order. Pay on JFT, get 5% back.`,
+        url: "/orders", type: "credit",
+      });
+    }
 
 
     // Dispatch: one delivery job per store, to selected company (or open pool).
@@ -239,7 +286,7 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
     }
 
 
-    return { ok: true, orderId: order.id, duplicate: false };
+    return { ok: true, orderId: order.id, duplicate: false, creditEarned, creditApplied };
   });
 
 export const getOrderSummary = createServerFn({ method: "POST" })

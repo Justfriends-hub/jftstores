@@ -1,4 +1,5 @@
 // Price-drop notifications (logic phase 5).
+import { displayPrice } from "@/lib/cashback";
 // The in-app notification itself is created by the database trigger in
 // logic-phase5-price-drop.sql whenever a product price drops, so it works
 // no matter which screen edited the price. This server function is only
@@ -63,7 +64,7 @@ export const sendPriceDropPush = createServerFn({ method: "POST" })
       const { sendPushToUsers } = await import("./push.server");
       await sendPushToUsers(userIds, {
         title: "Price drop 📉",
-        body: `${product.name} at ${seller.business_name}: ₦${data.oldPrice.toLocaleString()} → ₦${data.newPrice.toLocaleString()}. Tap to view.`,
+        body: `${product.name} at ${seller.business_name}: ₦${displayPrice(data.oldPrice).toLocaleString()} → ₦${displayPrice(data.newPrice).toLocaleString()}. Tap to view.`,
         url: `/product/${data.productId}`,
         tag: `price-drop-${data.productId}`,
       });
