@@ -34,7 +34,7 @@ type Product = {
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 const MAX = 5 * 1024 * 1024;
 
-export function ProductManager({ sellerId }: { sellerId: string }) {
+export function ProductManager({ sellerId, shopPending = false }: { sellerId: string; shopPending?: boolean }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -79,11 +79,18 @@ export function ProductManager({ sellerId }: { sellerId: string }) {
         </Button>
       </div>
 
+      {shopPending && (
+        <p className="mb-4 rounded-2xl border border-[var(--brand-orange)]/50 bg-[oklch(0.98_0.02_70)] p-3 text-sm text-[var(--brand-green-deep)]">
+          Your store is pending review — keep adding products. They are hidden from buyers
+          for now and will show automatically once your store is approved.
+        </p>
+      )}
+
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : products.length === 0 ? (
         <Card><CardContent className="p-6 text-center text-sm text-muted-foreground">
-          No products yet. Add your first product so customers can start buying.
+          {shopPending ? "No products yet. Add your first product now — it will show to buyers once your store is approved." : "No products yet. Add your first product so customers can start buying."}
         </CardContent></Card>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -100,8 +107,8 @@ export function ProductManager({ sellerId }: { sellerId: string }) {
                         <p className="font-medium truncate">{p.name}</p>
                         <p className="text-xs text-muted-foreground">You receive ₦{Number(p.price).toLocaleString()} · buyers see ₦{displayPrice(Number(p.price)).toLocaleString()} · stock {p.stock}</p>
                       </div>
-                      <Badge variant={p.is_active ? "default" : "secondary"} className="text-[10px]">
-                        {p.is_active ? "active" : "hidden"}
+                      <Badge variant={p.is_active && !shopPending ? "default" : "secondary"} className="text-[10px]">
+                        {!p.is_active ? "hidden by you" : shopPending ? "pending approval" : "live"}
                       </Badge>
                     </div>
                     <div className="mt-2 flex gap-1">
@@ -120,6 +127,7 @@ export function ProductManager({ sellerId }: { sellerId: string }) {
       {(creating || editing) && (
         <ProductDialog
           sellerId={sellerId}
+          shopPending={shopPending}
           product={editing}
           onClose={() => { setCreating(false); setEditing(null); }}
           onSaved={() => { setCreating(false); setEditing(null); void load(); }}
@@ -142,8 +150,8 @@ export function ProductManager({ sellerId }: { sellerId: string }) {
   );
 }
 
-function ProductDialog({ sellerId, product, onClose, onSaved }: {
-  sellerId: string; product: Product | null; onClose: () => void; onSaved: () => void;
+function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = false }: {
+  sellerId: string; product: Product | null; onClose: () => void; onSaved: () => void; shopPending?: boolean;
 }) {
   const [form, setForm] = useState({
     name: product?.name ?? "",
@@ -245,7 +253,7 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
         data: { productId: saved.id, oldPrice: Number(product.price), newPrice: price },
       }).catch(() => {});
     }
-    toast.success(product ? "Updated" : "Created");
+    toast.success(product ? "Updated" : shopPending ? "Added — shows to buyers once approved" : "Created");
     onSaved();
   }
 
@@ -321,7 +329,7 @@ function ProductDialog({ sellerId, product, onClose, onSaved }: {
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={form.is_active} onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))} />
-            Visible to customers
+            {shopPending ? "Show to buyers once my store is approved" : "Visible to customers"}
           </label>
         </div>
         <DialogFooter>
