@@ -148,6 +148,7 @@ export const sendOffer = createServerFn({ method: "POST" })
         original_price: original,
         negotiated_price: data.newPrice,
         status: "pending",
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       })
       .select("id")
       .single();
@@ -215,6 +216,188 @@ export const respondToOffer = createServerFn({ method: "POST" })
         .update({ status: "price_agreed" })
         .eq("id", neg.conversation_id);
     }
+    return { ok: true };
+  });
+
+// Buyer makes an offer. If the seller set a hidden minimum with auto-accept
+// and the offer meets it, the deal closes instantly. The minimum is read
+// with the service role on the server only and is never returned to the
+// buyer — a pending result reveals nothing about how close the offer was.
+export const makeBuyerOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) =>
+    z.object({
+      conversationId: uuid,
+      productId: uuid,
+      offerPrice: z.number().positive(),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = context.supabase;
+    const { data: conv } = await sb
+      .from("conversations")
+      .select("id, customer_id, seller_id, sellers(user_id)")
+      .eq("id", data.conversationId)
+      .maybeSingle();
+    if (!conv) throw new Error("Chat not found");
+    if (conv.customer_id !== context.userId) throw new Error("Only the customer can make an offer");
+    const sellerUser = (conv.sellers as unknown as { user_id: string } | null)?.user_id;
+
+    const { data: product } = await sb
+      .from("products")
+      .select("id, price, name, seller_id, is_active")
+      .eq("id", data.productId)
+      .maybeSingle();
+    if (!product || product.seller_id !== conv.seller_id || !product.is_active) {
+      throw new Error("Product not found");
+    }
+    const original = Number(product.price);
+    if (data.offerPrice <= 0 || data.offerPrice >= original) {
+      throw new Error("Offer must be greater than 0 and less than the listed price");
+    }
+
+    // Hidden minimum: service-role read, server only.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: settings } = await supabaseAdmin
+      .from("product_offer_settings")
+      .select("min_price, auto_accept")
+      .eq("product_id", data.productId)
+      .maybeSingle();
+    const autoAccepted = !!settings?.auto_accept && data.offerPrice >= Number(settings.min_price);
+    const status = autoAccepted ? "accepted" : "pending";
+
+    const { data: neg, error: negErr } = await supabaseAdmin
+      .from("negotiated_prices")
+      .insert({
+        conversation_id: data.conversationId,
+        product_id: data.productId,
+        customer_id: conv.customer_id,
+        seller_id: conv.seller_id,
+        original_price: original,
+        negotiated_price: data.offerPrice,
+        status,
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      })
+      .select("id")
+      .single();
+    if (negErr || !neg) throw new Error(negErr?.message ?? "Could not create offer");
+
+    await supabaseAdmin.from("messages").insert({
+      conversation_id: data.conversationId,
+      sender_id: context.userId,
+      sender_role: "customer",
+      message_type: "offer",
+      content: product.name,
+      offer_amount: data.offerPrice,
+      offer_status: status,
+      negotiation_id: neg.id,
+      product_id: data.productId,
+    });
+
+    if (autoAccepted) {
+      await supabaseAdmin.from("messages").insert({
+        conversation_id: data.conversationId,
+        sender_id: context.userId,
+        sender_role: "system",
+        message_type: "system",
+        content: `🎉 Price agreed! ₦${data.offerPrice.toLocaleString()} applied to your cart.`,
+      });
+      await supabaseAdmin
+        .from("conversations")
+        .update({ status: "price_agreed" })
+        .eq("id", data.conversationId);
+    } else {
+      await supabaseAdmin
+        .from("conversations")
+        .update({ status: "negotiating" })
+        .eq("id", data.conversationId);
+    }
+
+    if (sellerUser) {
+      await supabaseAdmin.from("notifications").insert({
+        user_id: sellerUser,
+        title: autoAccepted ? "Offer accepted automatically" : "New price offer",
+        body: `${product.name}: ₦${data.offerPrice.toLocaleString()}${autoAccepted ? " — deal closed" : ""}`,
+        url: "/dashboard",
+        type: "offer",
+      });
+      try {
+        const { sendPushToUsers } = await import("./push.server");
+        await sendPushToUsers([sellerUser], {
+          title: autoAccepted ? "Offer accepted automatically" : "New price offer",
+          body: `${product.name}: ₦${data.offerPrice.toLocaleString()}`,
+          url: "/dashboard",
+          tag: `offer-${neg.id}`,
+        });
+      } catch (e) {
+        console.error("push send failed", e);
+      }
+    }
+    return { ok: true, negotiationId: neg.id, status };
+  });
+
+// Seller accepts/declines a pending BUYER offer. Direction is read from the
+// offer message sender_role ("customer" = buyer offer). Seller-sent offers
+// keep using respondToOffer (customer responds).
+export const respondToBuyerOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) =>
+    z.object({ negotiationId: uuid, accept: z.boolean() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const sb = context.supabase;
+    const { data: neg } = await sb
+      .from("negotiated_prices")
+      .select("id, conversation_id, customer_id, seller_id, negotiated_price, status, expires_at, sellers(user_id)")
+      .eq("id", data.negotiationId)
+      .maybeSingle();
+    if (!neg) throw new Error("Offer not found");
+    const sellerUser = (neg.sellers as unknown as { user_id: string } | null)?.user_id;
+    if (sellerUser !== context.userId) throw new Error("Only the store owner can respond");
+    if (neg.status !== "pending") throw new Error("This offer is no longer pending");
+
+    const { data: offerMsg } = await sb
+      .from("messages")
+      .select("sender_role")
+      .eq("negotiation_id", neg.id)
+      .eq("message_type", "offer")
+      .maybeSingle();
+    if (offerMsg?.sender_role !== "customer") throw new Error("This is not a buyer offer");
+
+    if (neg.expires_at && new Date(neg.expires_at).getTime() < Date.now()) {
+      await sb.from("negotiated_prices").update({ status: "expired" }).eq("id", neg.id);
+      throw new Error("Offer expired");
+    }
+
+    const newStatus = data.accept ? "accepted" : "declined";
+    await sb.from("negotiated_prices").update({ status: newStatus }).eq("id", neg.id);
+    await sb
+      .from("messages")
+      .update({ offer_status: newStatus })
+      .eq("negotiation_id", neg.id)
+      .eq("message_type", "offer");
+    await sb.from("messages").insert({
+      conversation_id: neg.conversation_id,
+      sender_id: context.userId,
+      sender_role: "system",
+      message_type: "system",
+      content: data.accept
+        ? `🎉 Price agreed! ₦${Number(neg.negotiated_price).toLocaleString()} applied to your cart.`
+        : "Offer declined. You can keep chatting.",
+    });
+    if (data.accept) {
+      await sb.from("conversations").update({ status: "price_agreed" }).eq("id", neg.conversation_id);
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("notifications").insert({
+      user_id: neg.customer_id,
+      title: data.accept ? "Offer accepted" : "Offer declined",
+      body: data.accept
+        ? `₦${Number(neg.negotiated_price).toLocaleString()} applied to your cart.`
+        : "The seller declined your offer. You can keep chatting.",
+      url: "/messages",
+      type: "offer",
+    });
     return { ok: true };
   });
 
