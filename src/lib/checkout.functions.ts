@@ -1,5 +1,6 @@
 // Server functions for Paystack-backed checkout.
 import { createServerFn } from "@tanstack/react-start";
+import { isShopFrozen } from "@/lib/subscription";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -41,6 +42,15 @@ async function resolveVerifiedItems(
     .select("id, price, name, seller_id")
     .in("id", productIds);
   const pmap = new Map((products ?? []).map((p) => [p.id, p]));
+  const sellerIds = Array.from(new Set((products ?? []).map((p) => p.seller_id)));
+  const { data: shopRows } = await supabaseAdmin
+    .from("sellers")
+    .select("id, business_name, trial_ends_at, subscription_period_end")
+    .in("id", sellerIds);
+  for (const shop of shopRows ?? []) {
+    if (isShopFrozen(shop as never))
+      throw new Error(`${shop.business_name} is currently unavailable. Remove its items to continue.`);
+  }
 
   const { data: negs } = await supabaseAdmin
     .from("negotiated_prices")
@@ -102,18 +112,20 @@ async function resolveDeliveryFee(companyId: string | null | undefined, area: st
   return { feePerStore, deliveryTotal: feePerStore * sellerCount, company };
 }
 
+
 export const computeVerifiedTotal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: unknown) => z.object({
     items: z.array(cartItemSchema).min(1).max(200),
     deliveryArea: z.string().max(60).optional(),
     logisticsCompanyId: z.string().uuid().nullable().optional(),
-  }).parse(d))
+    }).parse(d))
   .handler(async ({ data, context }) => {
-    const { total } = await resolveVerifiedItems(context.userId, data.items);
+    const { total, rows } = await resolveVerifiedItems(context.userId, data.items);
     const sellerCount = new Set(data.items.map((i) => i.sellerId)).size;
     const { deliveryTotal } = await resolveDeliveryFee(data.logisticsCompanyId, data.deliveryArea, sellerCount);
-    return { total: total + deliveryTotal, itemsTotal: total, deliveryTotal };
+    void rows;
+    return { total: total + deliveryTotal, itemsTotal: total, deliveryTotal, discount: 0 };
   });
 
 export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
@@ -152,14 +164,6 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
       throw new Error("Paid amount does not match verified cart total");
     }
 
-    // Idempotency
-    const { data: existing } = await supabaseAdmin
-      .from("orders")
-      .select("id")
-      .eq("payment_reference", data.reference)
-      .maybeSingle();
-    if (existing) return { ok: true, orderId: existing.id, duplicate: true };
-
     const { data: order, error: orderErr } = await supabaseAdmin
       .from("orders")
       .insert({
@@ -179,6 +183,7 @@ export const verifyPaystackAndCreateOrder = createServerFn({ method: "POST" })
     const itemsRows = rows.map((r) => ({ order_id: order.id, ...r }));
     const { error: itemsErr } = await supabaseAdmin.from("order_items").insert(itemsRows);
     if (itemsErr) throw new Error(itemsErr.message);
+
 
     // Dispatch: one delivery job per store, to selected company (or open pool).
     const dispatchRows = Array.from(new Set(rows.map((r) => r.seller_id))).map((sellerId) => ({
