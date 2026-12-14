@@ -15,6 +15,9 @@ import { UnreadBadge } from "@/components/unread-badge";
 import { useOnboarding } from "@/lib/onboarding";
 import { GlassOnboarding } from "@/components/onboarding/glass-onboarding";
 import { PackagePlus, Palette, MessageSquare, ShoppingBag } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { sellerDeliveries } from "@/lib/deliveries.functions";
+import { DeliveryTimeline, type Delivery } from "@/components/delivery";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -44,6 +47,8 @@ function DashboardPage() {
   const navigate = useNavigate();
   const [seller, setSeller] = useState<Seller | null>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
+  const [deliveries, setDeliveries] = useState<Record<string, Delivery>>({});
+  const fetchDeliveries = useServerFn(sellerDeliveries);
   const [ready, setReady] = useState(false);
   const { sellerTotal } = useUnreadMessages();
 
@@ -62,9 +67,13 @@ function DashboardPage() {
       .order("created_at", { ascending: false })
       .limit(50);
     setItems((oi ?? []) as OrderItem[]);
+    try {
+      const ds = await fetchDeliveries();
+      setDeliveries(Object.fromEntries((ds as Delivery[]).map((d) => [d.order_id, d])));
+    } catch { /* deliveries table arrives with phase 3 SQL; orders still show */ }
     setReady(true);
     return s as Seller;
-  }, [navigate]);
+  }, [navigate, fetchDeliveries]);
 
   useEffect(() => {
     if (loading) return;
@@ -128,7 +137,7 @@ function DashboardPage() {
           </div>
         </header>
 
-        <Tabs defaultValue={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "messages" ? "messages" : "products"} className="w-full">
+        <Tabs defaultValue={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "messages" ? "messages" : new URLSearchParams(window.location.search).get("tab") === "orders" ? "orders" : "products"} className="w-full">
           <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border border-border bg-card p-1 shadow-sm">
             <TabsTrigger value="products" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Products</TabsTrigger>
             <TabsTrigger value="settings" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Store &amp; theme</TabsTrigger>
@@ -157,19 +166,35 @@ function DashboardPage() {
             {items.length === 0 ? (
               <Card className="rounded-3xl border-dashed shadow-sm"><CardContent className="p-8 text-center text-sm text-muted-foreground">No orders yet. Share your storefront link — your first sale is coming.</CardContent></Card>
             ) : (
-              <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-                {items.map((it) => (
-                  <li key={it.id} className="flex items-center justify-between px-4 py-3 text-sm gap-3">
-                    <div className="min-w-0">
-                      <p className="font-medium truncate">{it.product_name}</p>
-                      <p className="text-xs text-muted-foreground">× {it.quantity} · ₦{(Number(it.price_at_purchase) * it.quantity).toLocaleString()} · {new Date(it.created_at).toLocaleDateString()}</p>
+              <div className="space-y-4">
+                {Object.entries(items.reduce<Record<string, OrderItem[]>>((acc, it) => {
+                  (acc[it.order_id] ??= []).push(it);
+                  return acc;
+                }, {})).map(([orderId, orderItems]) => (
+                  <div key={orderId} className="space-y-3 rounded-3xl border border-border bg-card p-4 shadow-sm">
+                    <p className="text-xs text-muted-foreground">
+                      Order {orderId.slice(0, 8)}… · {new Date(orderItems[0].created_at).toLocaleDateString()} · ₦{orderItems.reduce((sum, it) => sum + Number(it.price_at_purchase) * it.quantity, 0).toLocaleString()}
+                    </p>
+                    <ul className="divide-y divide-border">
+                      {orderItems.map((it) => (
+                        <li key={it.id} className="flex items-center justify-between py-2.5 text-sm gap-3">
+                          <div className="min-w-0">
+                            <p className="font-medium truncate">{it.product_name}</p>
+                            <p className="text-xs text-muted-foreground">× {it.quantity} · ₦{(Number(it.price_at_purchase) * it.quantity).toLocaleString()}</p>
+                          </div>
+                          <Button size="sm" variant={it.fulfilled ? "ghost" : "outline"} onClick={() => toggleFulfilled(it)} className={it.fulfilled ? "rounded-full font-semibold text-[var(--brand-green)]" : "rounded-full border-[var(--brand-green)] font-semibold text-[var(--brand-green-deep)] hover:bg-[oklch(0.95_0.03_150)]"}>
+                            {it.fulfilled ? "Fulfilled ✓" : "Mark fulfilled"}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="rounded-2xl border border-border p-3">
+                      <p className="mb-2 text-sm font-semibold">Logistics company delivery — have the items ready for pickup</p>
+                      <DeliveryTimeline delivery={deliveries[orderId] ?? null} />
                     </div>
-                    <Button size="sm" variant={it.fulfilled ? "ghost" : "outline"} onClick={() => toggleFulfilled(it)} className={it.fulfilled ? "rounded-full font-semibold text-[var(--brand-green)]" : "rounded-full border-[var(--brand-green)] font-semibold text-[var(--brand-green-deep)] hover:bg-[oklch(0.95_0.03_150)]"}>
-                      {it.fulfilled ? "Fulfilled ✓" : "Mark fulfilled"}
-                    </Button>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </TabsContent>
         </Tabs>

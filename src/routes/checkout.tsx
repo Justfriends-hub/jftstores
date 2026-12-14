@@ -11,6 +11,8 @@ import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { PAYSTACK_PUBLIC_KEY } from "@/lib/paystack-config";
 import { verifyPaystackAndCreateOrder, computeVerifiedTotal } from "@/lib/checkout.functions";
+import { deliveryQuotes } from "@/lib/logistics.functions";
+import { PH_AREAS } from "@/lib/constants";
 import { NegotiateButton } from "@/components/chat/chat-drawer";
 
 export const Route = createFileRoute("/checkout")({
@@ -32,6 +34,18 @@ function CheckoutPage() {
   const navigate = useNavigate();
   const verify = useServerFn(verifyPaystackAndCreateOrder);
   const computeTotal = useServerFn(computeVerifiedTotal);
+  const getQuotes = useServerFn(deliveryQuotes);
+  const [area, setArea] = useState<string>("Rumuola");
+  const [quotes, setQuotes] = useState<{ companyId: string; companyName: string; fee: number }[]>([]);
+  const [companyId, setCompanyId] = useState<string | null>(null);
+  useEffect(() => {
+    getQuotes({ data: { area: area as never } })
+      .then((q) => { setQuotes(q); setCompanyId(q[0]?.companyId ?? null); })
+      .catch(() => { setQuotes([]); setCompanyId(null); });
+  }, [area]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sellerCount = bySeller.length;
+  const deliveryFee = (quotes.find((q) => q.companyId === companyId)?.fee ?? 0) * sellerCount;
+  const grandTotal = total + deliveryFee;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -84,6 +98,7 @@ function CheckoutPage() {
       // Get server-verified total (applies accepted negotiations, ignores expired)
       const { total: verifiedTotal } = await computeTotal({
         data: {
+          deliveryArea: area, logisticsCompanyId: companyId,
           items: items.map((i) => ({
             productId: i.productId, sellerId: i.sellerId, productName: i.productName,
             price: i.price, quantity: i.quantity, negotiationId: i.negotiationId ?? null,
@@ -110,7 +125,7 @@ function CheckoutPage() {
                   customerName: name.trim(),
                   customerEmail: email.trim(),
                   customerPhone: phone.trim(),
-                  deliveryAddress: address.trim(),
+                  deliveryAddress: address.trim(), deliveryArea: area, logisticsCompanyId: companyId,
                   deliveryLat: null,
                   deliveryLng: null,
                   items: items.map((i) => ({
@@ -210,11 +225,16 @@ function CheckoutPage() {
                 Total savings: -₦{savings.toLocaleString()} 🎉
               </div>
             )}
+            <div className="mt-2 flex justify-between text-xs">
+              <span className="text-muted-foreground">Delivery (Port Harcourt)</span>
+              <span className="font-semibold">{deliveryFee > 0 ? `₦${deliveryFee.toLocaleString()}` : "No company for this area yet"}</span>
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">Delivery by {quotes.find((q) => q.companyId === companyId)?.companyName ?? "a JFT logistics partner"} to {area}. Track it in My orders; give the rider your delivery code on arrival.</p>
             <div className="mt-2 flex items-baseline justify-between border-t border-border pt-3">
               <span className="text-sm text-muted-foreground">Grand total</span>
               <div className="text-right">
                 {savings > 0 && <div className="text-xs text-muted-foreground line-through">₦{originalTotal.toLocaleString()}</div>}
-                <span className="font-serif text-2xl font-bold text-[var(--brand-green-deep)]">₦{total.toLocaleString()}</span>
+                <span className="font-serif text-2xl font-bold text-[var(--brand-green-deep)]">₦{grandTotal.toLocaleString()}</span>
               </div>
             </div>
           </aside>
@@ -240,6 +260,22 @@ function CheckoutPage() {
                 <Label htmlFor="address">Delivery address (Port Harcourt)</Label>
                 <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House, street, area — e.g. 12 Aba Road, Rumuola" autoComplete="street-address" className="mt-1.5 h-12 rounded-full px-4" />
               </div>
+              <div>
+                <Label htmlFor="area">Delivery area</Label>
+                <select id="area" value={area} onChange={(e) => setArea(e.target.value)} className="mt-1.5 h-12 w-full rounded-full border border-border bg-card px-4">
+                  {PH_AREAS.map((a) => <option key={a} value={a}>{a}</option>)}
+                </select>
+              </div>
+              <div>
+                <Label>Logistics company</Label>
+                {quotes.length === 0
+                  ? <p className="mt-1.5 text-sm text-muted-foreground">No approved company covers {area} yet — order still goes through, JFT will arrange delivery.</p>
+                  : <div className="mt-1.5 space-y-2">{quotes.map((q) => (
+                      <button key={q.companyId} type="button" onClick={() => setCompanyId(q.companyId)}
+                        className={`flex w-full items-center justify-between rounded-full border px-4 py-3 text-sm font-semibold ${companyId === q.companyId ? "border-[var(--brand-green)] bg-[oklch(0.95_0.03_150)]" : "border-border bg-card"}`}>
+                        <span>{q.companyName}</span><span>₦{q.fee.toLocaleString()}{sellerCount > 1 ? ` × ${sellerCount} stores` : ""}</span>
+                      </button>))}</div>}
+              </div>
             </div>
 
             <Button
@@ -248,7 +284,7 @@ function CheckoutPage() {
               size="lg"
               className="mt-6 hidden h-12 w-full rounded-full bg-[var(--brand-green)] text-base font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)] md:flex"
             >
-              {paying ? "Processing…" : `Pay ₦${total.toLocaleString()} with Paystack`}
+              {paying ? "Processing…" : `Pay ₦${grandTotal.toLocaleString()} with Paystack`}
             </Button>
             <p className="mt-3 hidden md:flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5" /> Encrypted · verified server-side · In-app deals protected: report an issue, admin reviews the chat
@@ -265,7 +301,7 @@ function CheckoutPage() {
           size="lg"
           className="h-12 w-full rounded-full bg-[var(--brand-green)] text-base font-semibold text-white shadow-md shadow-green-900/20 hover:bg-[var(--brand-green-deep)]"
         >
-          {paying ? "Processing…" : `Pay ₦${total.toLocaleString()}`}
+          {paying ? "Processing…" : `Pay ₦${grandTotal.toLocaleString()}`}
         </Button>
       </div>
     </PageShell>
