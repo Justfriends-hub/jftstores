@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { supabase } from "@/integrations/supabase/client";
 import { cleanStoreSlug } from "@/lib/store-slug-alias";
 import { sanitizeSearchTerm } from "@/lib/search";
+import { baseFromDisplay, displayPrice } from "@/lib/cashback";
 
 type ProductHit = {
   id: string;
@@ -75,7 +76,7 @@ const KNOWLEDGE: Array<{ test: RegExp; text: string }> = [
   },
   {
     test: /promo|voucher|loyalty|points/,
-    text: "Promo codes are not live yet. Right now the best way to save is Negotiate Price in your cart — make the seller an offer and your total updates if they accept.",
+    text: "Pay through the website and you get 5% back as JFT credit for your next order — it lands in your account automatically after payment. You can also negotiate: make the seller an offer in your cart and your total updates if they accept.",
   },
   {
     test: /categor|what.*sell|kind of.*product/,
@@ -184,7 +185,7 @@ export function JftAi() {
       .eq("is_active", true)
       .order("price", { ascending: cheapest || !!budget })
       .limit(6);
-    if (budget) query = query.lte("price", budget);
+    if (budget) query = query.lte("price", baseFromDisplay(budget));
     if (terms.length) {
       const or = terms
         .map((t) => `name.ilike.%${t}%,description.ilike.%${t}%,category.ilike.%${t}%`)
@@ -194,7 +195,7 @@ export function JftAi() {
     const { data } = await query;
     const products = ((data ?? []) as unknown as ProductHit[])
       .filter((p) => isShopLive((p as unknown as { sellers?: never }).sellers))
-      .filter((p) => !budget || Number(p.price) <= budget)
+      .filter((p) => !budget || displayPrice(Number(p.price)) <= budget)
       .sort((a, b) => Number(a.price) - Number(b.price));
 
     if (!products.length) {
@@ -248,7 +249,7 @@ export function JftAi() {
       sellerName: p.sellers?.business_name ?? "JFT Stores",
       sellerWhatsApp: p.sellers?.whatsapp_number ?? null,
       productName: p.name,
-      price: Number(p.price),
+      price: displayPrice(Number(p.price)),
       image: p.images?.[0] ?? null,
     }, quantity);
     setAdded((a) => ({ ...a, [p.id]: true }));
@@ -352,7 +353,7 @@ export function JftAi() {
                       {p.sellers?.business_name ?? "JFT Stores"}{p.category ? ` · ${p.category}` : ""}
                     </p>
                     {p.description && <p className="mx-auto mt-2 line-clamp-3 max-w-[300px] text-xs leading-relaxed text-muted-foreground">{p.description}</p>}
-                    <p className="mt-3 text-2xl font-bold">₦{Number(p.price).toLocaleString()}</p>
+                    <p className="mt-3 text-2xl font-bold">₦{displayPrice(Number(p.price)).toLocaleString()}</p>
                     <Link to="/product/$id" params={{ id: p.id }} onClick={() => setOpen(false)} className="mt-2 inline-block text-xs font-bold text-[var(--brand-green-deep)] underline underline-offset-4">
                       View full product page
                     </Link>
@@ -430,7 +431,7 @@ export function JftAi() {
                             <span className="absolute left-3 top-3 max-w-[75%] truncate text-[13px] font-semibold">{p.name}</span>
                             <span className="absolute right-3 top-3 text-sm text-muted-foreground">✕</span>
                             <span className="absolute bottom-3 right-3 rounded-full bg-[#35c759]/90 px-3 py-1.5 text-[12px] font-bold text-white">
-                              ₦{Number(p.price).toLocaleString()}
+                              ₦{displayPrice(Number(p.price)).toLocaleString()}
                             </span>
                           </button>
                           <div className="p-3">
@@ -515,7 +516,7 @@ export function JftAi() {
                               </span>
                             </div>
                             <p className="mt-2 text-base font-bold">
-                              ₦{Number(p.price).toLocaleString()}
+                              ₦{displayPrice(Number(p.price)).toLocaleString()}
                             </p>
                             <button
                               onClick={() => addToCart(p)}

@@ -19,7 +19,7 @@ import {
 import { GoogleOneTap } from "@/components/google-one-tap";
 
 // Bump when the terms change materially — everyone is asked again.
-export const TERMS_VERSION = "2026-12-14";
+export const TERMS_VERSION = "2026-12-14-credit";
 const STORAGE_KEY = "jft-terms-accepted";
 const CHANGE_EVENT = "jft-terms-changed";
 
@@ -85,7 +85,8 @@ export function TermsContent() {
         <ul>
           <li>You can negotiate: make an offer on a product and the seller can accept or decline it.</li>
           <li>An accepted offer becomes the agreed price for that item in your cart.</li>
-          <li>Prices are set by sellers and shown in naira (₦). An offer is not a completed sale until you pay.</li>
+          <li>The price shown for an item is the price you pay for that item at checkout, before any delivery fee or JFT credit applied. An offer is not a completed sale until you pay.</li>
+          <li>Pay through the website and you earn JFT credit worth 5% of the eligible amount, as shown at checkout, added to your account for your next order. Delivery fees and any part of an order paid with existing credit do not earn new credit. Credit cannot be cashed out and expires 90 days after it is earned.</li>
         </ul>
       </div>
       <div>
