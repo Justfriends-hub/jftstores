@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { uploadStoreImage } from "@/lib/cloudinary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -51,19 +52,15 @@ export function StoreSettings({ seller, onChange }: { seller: SellerRow; onChang
       toast.error("Max 5MB");
       return;
     }
-    const { data: userData } = await supabase.auth.getUser();
-    const uid = userData.user?.id;
-    if (!uid) { toast.error("Not signed in"); return; }
-    const ext = file.name.split(".").pop() || "jpg";
-    const path = `${uid}/${kind}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("store-assets").upload(path, file, { upsert: true });
-    if (error) {
-      toast.error(error.message);
-      return;
+    // Cloudinary (cloud "jftstores"), same as shop creation in sell.tsx.
+    // The old Supabase "store-assets" bucket does not exist in the new project.
+    try {
+      const url = await uploadStoreImage(file);
+      if (kind === "logo") setLogoUrl(url);
+      else setBannerUrl(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
     }
-    const { data: pub } = supabase.storage.from("store-assets").getPublicUrl(path);
-    if (kind === "logo") setLogoUrl(pub.publicUrl);
-    else setBannerUrl(pub.publicUrl);
   }
 
   async function save() {
