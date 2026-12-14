@@ -251,7 +251,7 @@ function CheckoutPage() {
               {paying ? "Processing…" : `Pay ₦${total.toLocaleString()} with Paystack`}
             </Button>
             <p className="mt-3 hidden md:flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-              <ShieldCheck className="h-3.5 w-3.5" /> Encrypted · verified server-side
+              <ShieldCheck className="h-3.5 w-3.5" /> Encrypted · verified server-side · In-app deals protected: report an issue, admin reviews the chat
             </p>
           </div>
         </div>

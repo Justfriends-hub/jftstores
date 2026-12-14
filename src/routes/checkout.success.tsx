@@ -5,6 +5,7 @@ import { CheckCircle2, ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { getOrderSummary } from "@/lib/checkout.functions";
+import { ReportIssueButton } from "@/components/report-issue";
 
 export const Route = createFileRoute("/checkout/success")({
   validateSearch: (s: Record<string, unknown>) => ({ order: typeof s.order === "string" ? s.order : "" }),
@@ -73,6 +74,7 @@ function SuccessPage() {
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild className="rounded-full"><Link to="/stores">Keep shopping <ArrowRight className="ml-1.5 h-4 w-4" /></Link></Button>
             <Button asChild variant="outline" className="rounded-full"><Link to="/">Back home</Link></Button>
+            {orderId && <ReportIssueButton orderId={orderId} />}
           </div>
         </div>
       </section>

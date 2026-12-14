@@ -341,7 +341,7 @@ function ProductPage() {
                 </p>
                 <p className="flex gap-2.5">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-green)]" />
-                  <span>Secure payments through JFT Stores checkout.</span>
+                  <span>Secure payments through JFT Stores checkout. In-app deals are protected — report an issue and JFT admin reviews the full chat.</span>
                 </p>
                 <p className="flex gap-2.5">
                   <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-green)]" />
