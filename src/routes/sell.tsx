@@ -11,7 +11,8 @@ import { useAuth } from "@/lib/auth";
 import { getSeoOrigin } from "@/lib/seo";
 import { SellerOnboarding } from "@/components/onboarding/seller-onboarding";
 import { uploadStoreImage, optimizedImageUrl } from "@/lib/cloudinary";
-import { Store, MessageCircle, ShoppingBag, ArrowRight, Camera, ImagePlus, Check } from "lucide-react";
+import { Store, MessageCircle, ShoppingBag, ArrowRight, Camera, ImagePlus, Check, Palette } from "lucide-react";
+import { ThemePicker, type StoreTheme } from "@/components/theme-picker";
 
 export const Route = createFileRoute("/sell")({
   head: () => {
@@ -77,6 +78,21 @@ function SellPage() {
   const logoRef = useRef<HTMLInputElement>(null);
   const coverRef = useRef<HTMLInputElement>(null);
   const photosReady = Boolean(logoUrl && coverUrl);
+  // Theme choice at creation (Mark, 14 Dec 2026) — variety of themes,
+  // not just dashboard later. Default: first theme, clearly selected.
+  const [themes, setThemes] = useState<StoreTheme[]>([]);
+  const [themesLoading, setThemesLoading] = useState(true);
+  const [themeId, setThemeId] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.from("themes").select("id, slug, name, css_config").order("name")
+      .then(({ data }) => {
+        const list = (data ?? []) as StoreTheme[];
+        setThemes(list);
+        setThemeId((cur) => cur ?? list[0]?.id ?? null);
+        setThemesLoading(false);
+      });
+  }, []);
 
   async function onPhoto(file: File, kind: "logo" | "cover") {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
@@ -153,6 +169,7 @@ function SellPage() {
         whatsapp_number: whatsapp || null,
         logo_url: logoUrl,
         banner_url: coverUrl,
+        theme_id: themeId,
       })
       .select("id,business_name,slug,status")
       .single();
@@ -274,6 +291,17 @@ function SellPage() {
           <div>
             <Label htmlFor="desc">Short description</Label>
             <Textarea id="desc" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What do you sell?" className="mt-1 rounded-3xl px-4 py-2.5" />
+          </div>
+          <div className="rounded-3xl border border-border bg-background/60 p-3.5">
+            <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--brand-green-deep)]">
+              <Palette className="h-4 w-4 text-[var(--brand-orange)]" /> Choose your shop theme
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              Pick the colours buyers see on your storefront. The first theme is selected by default — tap another to change it. You can change it anytime later in your dashboard.
+            </p>
+            <div className="mt-3">
+              <ThemePicker themes={themes} themeId={themeId} onSelect={setThemeId} loading={themesLoading} />
+            </div>
           </div>
           <div>
             <Label htmlFor="wa">WhatsApp number (optional)</Label>

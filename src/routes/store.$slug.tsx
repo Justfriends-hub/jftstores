@@ -188,6 +188,8 @@ function StorePage() {
     "--store-accent": theme.accent,
     "--store-muted": theme.muted,
     "--store-radius": theme.radius,
+    "--store-font-head": theme.fontHead ? `'${theme.fontHead}', Georgia, serif` : undefined,
+    "--store-font-body": theme.fontBody ? `'${theme.fontBody}', Inter, sans-serif` : undefined,
     fontFamily: theme.fontBody ? `'${theme.fontBody}', Inter, sans-serif` : undefined,
   } as React.CSSProperties), [theme]);
 
@@ -215,7 +217,7 @@ function StorePage() {
 
   return (
     <PageShell>
-      <div className="store-theme" style={themeStyle}>
+      <div className={`store-theme store-body${seller.themes?.slug ? ` store-theme-${seller.themes.slug}` : ""}`} style={themeStyle}>
         {/* Store banner — exact JFT design */}
         <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
           <div className="ankara-pattern relative overflow-hidden rounded-[2rem] text-white shadow-md">
@@ -273,8 +275,8 @@ function StorePage() {
         {/* Products */}
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
           <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
-            <h2 className="font-serif text-[22px] leading-none text-[var(--brand-green-deep)] sm:text-3xl">
-              Shop the <em className="text-[var(--brand-orange)]">collection</em>
+            <h2 className="store-heading font-serif text-[22px] leading-none sm:text-3xl">
+              Shop the <em style={{ color: theme.accent ?? "var(--brand-orange)" }}>collection</em>
             </h2>
             {products && products.length > 0 && (
               <span className="text-xs font-semibold text-muted-foreground">
@@ -348,7 +350,7 @@ function ProductCard({ product, seller, whatsapp }: { product: Product; seller: 
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:rounded-3xl">
+    <div className="store-card overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:rounded-3xl">
       <div className="relative">
         <Link
           to="/product/$id"
@@ -381,7 +383,7 @@ function ProductCard({ product, seller, whatsapp }: { product: Product; seller: 
           {product.category ? ` • ${product.category}` : ""}
         </p>
         <div className="mt-1.5 flex items-baseline gap-1.5">
-          <span className="text-base font-bold text-[var(--brand-green-deep)]">₦{Number(product.price).toLocaleString()}</span>
+          <span className="text-base font-bold">₦{Number(product.price).toLocaleString()}</span>
           <span className="text-xs text-muted-foreground line-through">₦{oldPrice.toLocaleString()}</span>
         </div>
         {product.stock > 0 && product.stock <= 5 && (
@@ -403,7 +405,7 @@ function ProductCard({ product, seller, whatsapp }: { product: Product; seller: 
             <button
               onClick={handleAdd}
               disabled={product.stock <= 0}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--brand-green)] px-3 text-[13px] font-semibold text-white shadow-md shadow-green-900/20 transition hover:bg-[var(--brand-green-deep)] disabled:opacity-50"
+              className="store-btn-primary inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--brand-green)] px-3 text-[13px] font-semibold text-white shadow-md shadow-green-900/20 transition hover:opacity-90 disabled:opacity-50"
             >
               <ShoppingBag className="h-4 w-4" />
               {product.stock <= 0 ? "Sold out" : "Add to cart"}
