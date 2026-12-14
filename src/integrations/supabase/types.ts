@@ -560,6 +560,48 @@ export type Database = {
         }
         Relationships: []
       }
+      product_offer_settings: {
+        Row: {
+          auto_accept: boolean
+          created_at: string
+          min_price: number
+          product_id: string
+          seller_id: string
+          updated_at: string
+        }
+        Insert: {
+          auto_accept?: boolean
+          created_at?: string
+          min_price: number
+          product_id: string
+          seller_id: string
+          updated_at?: string
+        }
+        Update: {
+          auto_accept?: boolean
+          created_at?: string
+          min_price?: number
+          product_id?: string
+          seller_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_offer_settings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_offer_settings_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "sellers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           category: string | null
