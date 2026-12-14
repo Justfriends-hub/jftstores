@@ -18,7 +18,9 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LogisticsRouteImport } from './routes/logistics'
 import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SellRouteImport } from './routes/sell'
@@ -29,6 +31,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminBroadcastsRouteImport } from './routes/admin.broadcasts'
 import { Route as AdminConversationsRouteImport } from './routes/admin.conversations'
+import { Route as AdminLogisticsRouteImport } from './routes/admin.logistics'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminStoresRouteImport } from './routes/admin.stores'
@@ -86,9 +89,19 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LogisticsRoute = LogisticsRouteImport.update({
+  id: '/logistics',
+  path: '/logistics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -139,6 +152,11 @@ const AdminBroadcastsRoute = AdminBroadcastsRouteImport.update({
 const AdminConversationsRoute = AdminConversationsRouteImport.update({
   id: '/conversations',
   path: '/conversations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLogisticsRoute = AdminLogisticsRouteImport.update({
+  id: '/logistics',
+  path: '/logistics',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminOrdersRoute = AdminOrdersRouteImport.update({
@@ -207,7 +225,9 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/logistics': typeof LogisticsRoute
   '/messages': typeof MessagesRoute
+  '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/sell': typeof SellRoute
@@ -217,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/conversations': typeof AdminConversationsRoute
+  '/admin/logistics': typeof AdminLogisticsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRouteWithChildren
@@ -239,7 +260,9 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/logistics': typeof LogisticsRoute
   '/messages': typeof MessagesRoute
+  '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/sell': typeof SellRoute
@@ -249,6 +272,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/conversations': typeof AdminConversationsRoute
+  '/admin/logistics': typeof AdminLogisticsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRouteWithChildren
@@ -273,7 +297,9 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/help': typeof HelpRoute
   '/login': typeof LoginRoute
+  '/logistics': typeof LogisticsRoute
   '/messages': typeof MessagesRoute
+  '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/sell': typeof SellRoute
@@ -283,6 +309,7 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/broadcasts': typeof AdminBroadcastsRoute
   '/admin/conversations': typeof AdminConversationsRoute
+  '/admin/logistics': typeof AdminLogisticsRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/stores': typeof AdminStoresRouteWithChildren
@@ -308,7 +335,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/help'
     | '/login'
+    | '/logistics'
     | '/messages'
+    | '/orders'
     | '/privacy'
     | '/register'
     | '/sell'
@@ -318,6 +347,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/broadcasts'
     | '/admin/conversations'
+    | '/admin/logistics'
     | '/admin/orders'
     | '/admin/reports'
     | '/admin/stores'
@@ -340,7 +370,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/help'
     | '/login'
+    | '/logistics'
     | '/messages'
+    | '/orders'
     | '/privacy'
     | '/register'
     | '/sell'
@@ -350,6 +382,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/broadcasts'
     | '/admin/conversations'
+    | '/admin/logistics'
     | '/admin/orders'
     | '/admin/reports'
     | '/admin/stores'
@@ -373,7 +406,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/help'
     | '/login'
+    | '/logistics'
     | '/messages'
+    | '/orders'
     | '/privacy'
     | '/register'
     | '/sell'
@@ -383,6 +418,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/broadcasts'
     | '/admin/conversations'
+    | '/admin/logistics'
     | '/admin/orders'
     | '/admin/reports'
     | '/admin/stores'
@@ -407,7 +443,9 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   HelpRoute: typeof HelpRoute
   LoginRoute: typeof LoginRoute
+  LogisticsRoute: typeof LogisticsRoute
   MessagesRoute: typeof MessagesRoute
+  OrdersRoute: typeof OrdersRoute
   PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
   SellRoute: typeof SellRoute
@@ -485,11 +523,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/logistics': {
+      id: '/logistics'
+      path: '/logistics'
+      fullPath: '/logistics'
+      preLoaderRoute: typeof LogisticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/messages': {
       id: '/messages'
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -560,6 +612,13 @@ declare module '@tanstack/react-router' {
       path: '/conversations'
       fullPath: '/admin/conversations'
       preLoaderRoute: typeof AdminConversationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/logistics': {
+      id: '/admin/logistics'
+      path: '/logistics'
+      fullPath: '/admin/logistics'
+      preLoaderRoute: typeof AdminLogisticsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/orders': {
@@ -670,6 +729,7 @@ interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminBroadcastsRoute: typeof AdminBroadcastsRoute
   AdminConversationsRoute: typeof AdminConversationsRoute
+  AdminLogisticsRoute: typeof AdminLogisticsRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminStoresRoute: typeof AdminStoresRouteWithChildren
@@ -681,6 +741,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminBroadcastsRoute: AdminBroadcastsRoute,
   AdminConversationsRoute: AdminConversationsRoute,
+  AdminLogisticsRoute: AdminLogisticsRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminStoresRoute: AdminStoresRouteWithChildren,
@@ -712,7 +773,9 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   HelpRoute: HelpRoute,
   LoginRoute: LoginRoute,
+  LogisticsRoute: LogisticsRoute,
   MessagesRoute: MessagesRoute,
+  OrdersRoute: OrdersRoute,
   PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
   SellRoute: SellRoute,
