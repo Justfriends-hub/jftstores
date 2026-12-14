@@ -3,6 +3,7 @@ import { isShopFrozen } from "@/lib/subscription";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { MessageCircle, ShoppingBag, ArrowRight, Plus, Minus, BadgeCheck, Heart } from "lucide-react";
+import { FollowStoreButton } from "@/components/follow-store-button";
 import { toast } from "sonner";
 import { PageShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
@@ -280,6 +281,7 @@ function StorePage() {
                     <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
                   </a>
                 )}
+                <FollowStoreButton sellerId={seller.id} sellerName={seller.business_name} />
                 <Link
                   to="/stores"
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold text-white ring-1 ring-white/40 backdrop-blur transition hover:bg-white/20"

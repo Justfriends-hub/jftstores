@@ -1,6 +1,7 @@
 ﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { PageShell } from "@/components/site-shell";
+import { CopyStoreLink } from "@/components/copy-store-link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -135,9 +136,12 @@ function DashboardPage() {
                 )}
               </div>
             </div>
-            <Button asChild className="h-11 rounded-full bg-[var(--brand-orange)] px-5 font-semibold text-white shadow-md shadow-orange-950/30 hover:bg-[oklch(0.62_0.19_45)]">
-              <Link to="/store/$slug" params={{ slug: seller.slug }}>{seller.status === "approved" ? "View storefront" : "Preview my store (only you)"}</Link>
-            </Button>
+            <div className="flex flex-wrap gap-2.5">
+              <Button asChild className="h-11 rounded-full bg-[var(--brand-orange)] px-5 font-semibold text-white shadow-md shadow-orange-950/30 hover:bg-[oklch(0.62_0.19_45)]">
+                <Link to="/store/$slug" params={{ slug: seller.slug }}>{seller.status === "approved" ? "View storefront" : "Preview my store (only you)"}</Link>
+              </Button>
+              <CopyStoreLink slug={seller.slug} storeName={seller.business_name} dark />
+            </div>
           </div>
         </header>
 

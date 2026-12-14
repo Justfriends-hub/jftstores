@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { isShopFrozen } from "@/lib/subscription";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ShoppingBag, MessageCircle, Store, ShieldCheck, Truck, RotateCcw, Star } from "lucide-react";
 import { PageShell } from "@/components/site-shell";
@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { PriceDropWatch } from "@/components/price-drop-watch";
 import { toast } from "sonner";
 import { creditEarnedForBase, displayPrice } from "@/lib/cashback";
+import { trackProductView } from "@/lib/recently-viewed";
 
 // Single product page — this is the #1 SEO surface for marketplace
 // Each product gets its own crawlable URL, Product + Merchant structured data, breadcrumbs, internal links
@@ -126,6 +127,7 @@ export const Route = createFileRoute("/product/$id")({
 
 function ProductPage() {
   const { product, seller, related } = Route.useLoaderData();
+  useEffect(() => { trackProductView(product.id); }, [product.id]);
   const { user } = useAuth();
   const { add, items } = useCart();
   const [qty, setQty] = useState(1);
