@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 // import { lovable } from "@/integrations/lovable"; // commented out with redirect Google button (Mark, 14 Dec) — One Tap is the Google button now
 import { useAuth } from "@/lib/auth";
-import { GoogleOneTap } from "@/components/google-one-tap";
+import { GoogleSignInWithTerms, TermsDialog, useTermsAcceptance } from "@/components/terms-gate";
 import { getSeoOrigin } from "@/lib/seo";
 
 export const Route = createFileRoute("/register")({
@@ -41,6 +41,8 @@ function RegisterPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const { accepted: termsAccepted, accept: acceptTerms } = useTermsAcceptance();
+  const [termsOpen, setTermsOpen] = useState(false);
 
   // ---- BOUNCE HANDOFF (B) ----
   useEffect(() => {
@@ -93,6 +95,15 @@ function RegisterPage() {
 
   const onRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Same T&C gate as Google: popup first, accept to proceed.
+    if (!termsAccepted) {
+      setTermsOpen(true);
+      return;
+    }
+    await doRegister();
+  };
+
+  const doRegister = async () => {
     setLoading(true);
     const host = window.location.hostname;
     const isLovableHost = host.includes("lovable.app") || host.includes("lovableproject.com");
@@ -132,7 +143,7 @@ function RegisterPage() {
         </div>
 
         <div className="mt-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <GoogleOneTap />
+        <GoogleSignInWithTerms />
         {/* Redirect Google button commented out (Mark, 14 Dec) — One Tap above shows jftstores.shop
         <Button onClick={onGoogle} variant="outline" className="h-12 w-full rounded-full bg-white font-semibold shadow-sm">
           <span className="mr-2 grid h-5 w-5 place-items-center rounded-full bg-[var(--brand-green)] text-[11px] font-bold text-white">G</span>
@@ -182,6 +193,15 @@ function RegisterPage() {
           <Link to="/login" className="font-bold text-[var(--brand-orange)] hover:underline">Sign in</Link>
         </p>
         </div>
+        <TermsDialog
+          open={termsOpen}
+          onOpenChange={setTermsOpen}
+          onAccept={() => {
+            acceptTerms();
+            void doRegister();
+          }}
+          onDecline={() => toast.error("You need to accept the Terms & Conditions to continue.")}
+        />
       </section>
     </PageShell>
   );

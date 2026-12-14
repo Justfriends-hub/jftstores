@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 // import { lovable } from "@/integrations/lovable"; // commented out with redirect Google button (Mark, 14 Dec) — One Tap is the Google button now
 import { useAuth } from "@/lib/auth";
-import { GoogleOneTap } from "@/components/google-one-tap";
+import { GoogleSignInWithTerms } from "@/components/terms-gate";
 import { getSeoOrigin } from "@/lib/seo";
 
 export const Route = createFileRoute("/login")({
@@ -142,7 +142,7 @@ function LoginPage() {
         </div>
 
         <div className="mt-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <GoogleOneTap />
+        <GoogleSignInWithTerms />
         {/* Redirect Google button commented out (Mark, 14 Dec) — One Tap above shows jftstores.shop
         <Button onClick={onGoogle} variant="outline" className="h-12 w-full rounded-full bg-white font-semibold shadow-sm">
           <span className="mr-2 grid h-5 w-5 place-items-center rounded-full bg-[var(--brand-green)] text-[11px] font-bold text-white">G</span>
