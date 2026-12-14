@@ -38,6 +38,21 @@ export function isShopFrozen(s: SubscriptionFields | null | undefined, now = new
   return !isShopLive(s, now);
 }
 
+/**
+ * Publicly visible to buyers = admin-approved AND inside trial/paid period.
+ * Pending/null/suspended/legacy-"active" sellers must not list anywhere
+ * buyers can see (homepage deals, JFT AI, stores, sitemap) — their store
+ * and product pages 404, so listing them creates dead-end clicks.
+ * Every buyer-facing product/store query must gate on this (or the SQL
+ * equivalent: status = 'approved' + liveShopOrFilter()).
+ */
+export function isShopPublic(
+  s: (SubscriptionFields & { status?: string | null }) | null | undefined,
+  now = new Date(),
+): boolean {
+  return !!s && s.status === "approved" && isShopLive(s, now);
+}
+
 export function daysLeft(s: SubscriptionFields | null | undefined, now = new Date()): number {
   const until = shopLiveUntil(s);
   if (!until) return 0;

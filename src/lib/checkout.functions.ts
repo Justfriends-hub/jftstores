@@ -1,6 +1,6 @@
 // Server functions for Paystack-backed checkout.
 import { createServerFn } from "@tanstack/react-start";
-import { isShopFrozen } from "@/lib/subscription";
+import { isShopPublic } from "@/lib/subscription";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { baseFromDisplay, creditEarnedForBase, displayPrice, round2 } from "@/lib/cashback";
@@ -42,17 +42,23 @@ async function resolveVerifiedItems(
   const productIds = Array.from(new Set(items.map((i) => i.productId)));
   const { data: products } = await supabaseAdmin
     .from("products")
-    .select("id, price, name, seller_id")
+    .select("id, price, name, seller_id, is_active")
     .in("id", productIds);
   const pmap = new Map((products ?? []).map((p) => [p.id, p]));
   const sellerIds = Array.from(new Set((products ?? []).map((p) => p.seller_id)));
   const { data: shopRows } = await supabaseAdmin
     .from("sellers")
-    .select("id, business_name, trial_ends_at, subscription_period_end")
+    .select("id, business_name, status, trial_ends_at, subscription_period_end")
     .in("id", sellerIds);
+  // Same gate as the public pages: only approved, non-frozen shops can
+  // sell. A pending seller's product must not check out via a stale cart.
   for (const shop of shopRows ?? []) {
-    if (isShopFrozen(shop as never))
+    if (!isShopPublic(shop as never))
       throw new Error(`${shop.business_name} is currently unavailable. Remove its items to continue.`);
+  }
+  for (const p of products ?? []) {
+    if ((p as { is_active?: boolean }).is_active === false)
+      throw new Error(`${p.name} is no longer available. Remove it to continue.`);
   }
 
   const { data: negs } = await supabaseAdmin
