@@ -39,6 +39,7 @@ type Seller = {
   id: string; user_id: string; business_name: string; slug: string; status: string;
   description: string | null; whatsapp_number: string | null;
   logo_url: string | null; banner_url: string | null; theme_id: string | null;
+  category: string | null; categories: string[] | null;
   trial_ends_at: string | null; subscription_plan: string | null;
   subscription_period_end: string | null; subscription_status: string | null;
 };
@@ -60,7 +61,7 @@ function DashboardPage() {
   const loadSeller = useCallback(async (uid: string) => {
     const { data: s } = await supabase
       .from("sellers")
-      .select("id, user_id, business_name, slug, status, description, whatsapp_number, logo_url, banner_url, theme_id, trial_ends_at, subscription_plan, subscription_period_end, subscription_status")
+      .select("id, user_id, business_name, slug, status, description, whatsapp_number, logo_url, banner_url, theme_id, category, categories, trial_ends_at, subscription_plan, subscription_period_end, subscription_status")
       .eq("user_id", uid)
       .maybeSingle();
     if (!s) { navigate({ to: "/sell", replace: true }); return null; }
@@ -197,7 +198,7 @@ function DashboardPage() {
           </TabsList>
 
           <TabsContent value="products" className="mt-6">
-            <ProductManager sellerId={seller.id} shopPending={seller.status !== "approved"} />
+            <ProductManager sellerId={seller.id} shopPending={seller.status !== "approved"} storeCategories={seller.categories?.length ? seller.categories : seller.category ? [seller.category] : []} />
           </TabsContent>
 
           <TabsContent value="settings" className="mt-6">

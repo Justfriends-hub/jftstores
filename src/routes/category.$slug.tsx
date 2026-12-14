@@ -3,10 +3,11 @@ import { liveShopOrFilter } from "@/lib/subscription";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { STORE_CATEGORIES, categoryMatchTerms } from "@/lib/constants";
+import { STORE_CATEGORIES, categoryOrFilter } from "@/lib/constants";
 import { BadgeCheck, ArrowRight } from "lucide-react";
 
 const SLUG_MAP: Record<string, string> = {
+  "phones-accessories": "Phones & Accessories",
   "fashion-apparel": "Fashion & Apparel",
   "beauty-skincare": "Beauty & Skincare",
   "home-decor": "Home & Decor",
@@ -89,7 +90,7 @@ function CategoryPage() {
   const { data: stores, isLoading } = useQuery({
     queryKey: ["category", category],
     queryFn: async () => {
-      const { data, error } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, banner_url, category").eq("status", "approved").or(liveShopOrFilter()).or(categoryMatchTerms(category).map((t) => `category.ilike.%${t}%`).join(",")).order("is_featured", { ascending: false });
+      const { data, error } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, banner_url, category, categories").eq("status", "approved").or(liveShopOrFilter()).or(categoryOrFilter(category)).order("is_featured", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -150,8 +151,8 @@ function CategoryPage() {
                       {s.business_name}
                       <BadgeCheck className="h-4 w-4 shrink-0 fill-sky-500 text-white" />
                     </span>
-                    {s.category && (
-                      <span className="block truncate text-[10px] text-white/85 sm:text-xs">{s.category}</span>
+                    {(s.categories?.length || s.category) && (
+                      <span className="block truncate text-[10px] text-white/85 sm:text-xs">{s.categories?.length ? s.categories.join(" · ") : s.category}</span>
                     )}
                   </span>
                 </div>

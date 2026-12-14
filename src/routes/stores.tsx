@@ -4,7 +4,7 @@ import { liveShopOrFilter } from "@/lib/subscription";
 import { z } from "zod";
 import { PageShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { STORE_CATEGORIES, categoryMatchTerms } from "@/lib/constants";
+import { STORE_CATEGORIES, categoryOrFilter } from "@/lib/constants";
 import { sanitizeSearchTerm } from "@/lib/search";
 import { BadgeCheck, ArrowRight } from "lucide-react";
 import { getSeoOrigin } from "@/lib/seo";
@@ -52,14 +52,13 @@ function StoresPage() {
     queryFn: async () => {
       let query = supabase
         .from("sellers")
-        .select("id, slug, business_name, description, logo_url, banner_url, category")
+        .select("id, slug, business_name, description, logo_url, banner_url, category, categories")
         .eq("status", "approved")
         .or(liveShopOrFilter())
         .order("is_featured", { ascending: false })
         .order("created_at", { ascending: false });
       if (category) {
-          const terms = categoryMatchTerms(category);
-        query = query.or(terms.map((t) => `category.ilike.%${t}%`).join(","));
+        query = query.or(categoryOrFilter(category));
       }
       const term = q ? sanitizeSearchTerm(q) : "";
       if (term) {
@@ -160,8 +159,8 @@ function StoresPage() {
                       {s.business_name}
                       <BadgeCheck className="h-4 w-4 shrink-0 fill-sky-500 text-white" />
                     </span>
-                    {s.category && (
-                      <span className="block truncate text-[10px] text-white/85 sm:text-xs">{s.category}</span>
+                    {(s.categories?.length || s.category) && (
+                      <span className="block truncate text-[10px] text-white/85 sm:text-xs">{s.categories?.length ? s.categories.join(" · ") : s.category}</span>
                     )}
                   </span>
                 </div>

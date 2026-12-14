@@ -64,7 +64,7 @@ async function buildSitemap(baseUrl: string): Promise<string> {
   } catch (err) { console.error("[sitemap] product list unavailable", err); }
 
   // CATEGORY dedicated SEO pages (preferred over query params for indexing)
-  const catSlugs = ["fashion-apparel","beauty-skincare","home-decor","food-drink","art-crafts","jewelry","kids-baby","wellness"];
+  const catSlugs = ["phones-accessories","electronics","fashion-apparel","beauty-skincare","home-decor","food-drink","art-crafts","jewelry","kids-baby","wellness"];
   for (const slug of catSlugs) entries.push({ path: `/category/${slug}`, changefreq: "weekly", priority: "0.7" });
   // Query-param category URLs intentionally excluded: /category/{slug} is canonical.
 

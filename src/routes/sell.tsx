@@ -13,6 +13,7 @@ import { SellerOnboarding } from "@/components/onboarding/seller-onboarding";
 import { uploadStoreImage, optimizedImageUrl } from "@/lib/cloudinary";
 import { Store, MessageCircle, ShoppingBag, ArrowRight, Camera, ImagePlus, Check, Palette } from "lucide-react";
 import { ThemePicker, type StoreTheme } from "@/components/theme-picker";
+import { CategoryPicker } from "@/components/category-picker";
 
 export const Route = createFileRoute("/sell")({
   head: () => {
@@ -83,6 +84,11 @@ function SellPage() {
   const [themes, setThemes] = useState<StoreTheme[]>([]);
   const [themesLoading, setThemesLoading] = useState(true);
   const [themeId, setThemeId] = useState<string | null>(null);
+  // Store categories (Mark, 14 Dec 2026): multi-select grouped into
+  // Gadgets / Clothes batches. Signup choice counts as the first of
+  // this month's two category choices — one more edit this month.
+  const [categories, setCategories] = useState<string[]>([]);
+  const [categoryError, setCategoryError] = useState("");
 
   useEffect(() => {
     supabase.from("themes").select("id, slug, name, css_config").order("name")
@@ -137,6 +143,11 @@ function SellPage() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    if (categories.length === 0) {
+      setCategoryError("Choose at least one category — Gadgets, Clothes, or any that fit what you sell.");
+      toast.error("Choose at least one store category.");
+      return;
+    }
     if (!logoUrl || !coverUrl) {
       const missing = [!logoUrl && "profile picture", !coverUrl && "cover photo"].filter(Boolean).join(" and ");
       setPhotoError(`Add your ${missing} first — both photos are required to open your shop.`);
@@ -171,6 +182,8 @@ function SellPage() {
         logo_url: logoUrl,
         banner_url: coverUrl,
         theme_id: themeId,
+        categories,
+        category: categories[0],
         // Explicit: new shops start pending admin approval (DB column has
         // no default, so omitting this left status null — invisible to
         // the approval flow and inconsistent everywhere status is read).
@@ -309,6 +322,18 @@ function SellPage() {
           <div>
             <Label htmlFor="desc">Short description</Label>
             <Textarea id="desc" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What do you sell?" className="mt-1 rounded-3xl px-4 py-2.5" />
+          </div>
+          <div className="rounded-3xl border border-border bg-background/60 p-3.5">
+            <p className="text-sm font-bold text-[var(--brand-green-deep)]">What do you sell? <span className="text-[var(--brand-orange)]">*</span></p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              Choose every category that fits — sell phones and clothes? Pick from both batches.
+              You can choose or edit categories twice a month; this signup choice counts as the
+              first, so you get one more change this month.
+            </p>
+            <div className="mt-3">
+              <CategoryPicker value={categories} onChange={(next) => { setCategories(next); if (next.length) setCategoryError(""); }} />
+            </div>
+            {categoryError && <p role="alert" className="mt-2 text-xs font-semibold text-red-600">{categoryError}</p>}
           </div>
           <div className="rounded-3xl border border-border bg-background/60 p-3.5">
             <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--brand-green-deep)]">
