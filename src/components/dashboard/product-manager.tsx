@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { sendPriceDropPush } from "@/lib/price-drop.functions";
 import { displayPrice } from "@/lib/cashback";
+import { CATEGORY_BATCHES, batchForCategory } from "@/lib/constants";
 import { Pencil, Trash2, Plus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { optimizedImageUrl, uploadProductImage } from "@/lib/cloudinary";
@@ -45,7 +46,7 @@ type PendingUpload = {
   error?: string;
 };
 
-export function ProductManager({ sellerId, shopPending = false }: { sellerId: string; shopPending?: boolean }) {
+export function ProductManager({ sellerId, shopPending = false, storeCategories = [] }: { sellerId: string; shopPending?: boolean; storeCategories?: string[] }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -90,6 +91,13 @@ export function ProductManager({ sellerId, shopPending = false }: { sellerId: st
         </Button>
       </div>
 
+      {storeCategories.length === 0 && (
+        <p className="mb-4 rounded-2xl border border-[var(--brand-orange)]/50 bg-[oklch(0.98_0.02_70)] p-3 text-sm text-[var(--brand-green-deep)]">
+          Choose your store categories first (Store &amp; theme tab) — Gadgets batch,
+          Clothes batch, or both. Products post under a category your store chose.
+        </p>
+      )}
+
       {shopPending && (
         <p className="mb-4 rounded-2xl border border-[var(--brand-orange)]/50 bg-[oklch(0.98_0.02_70)] p-3 text-sm text-[var(--brand-green-deep)]">
           Your store is pending review — keep adding products. They are hidden from buyers
@@ -116,6 +124,7 @@ export function ProductManager({ sellerId, shopPending = false }: { sellerId: st
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="font-medium truncate">{p.name}</p>
+                        {p.category && <p className="text-xs text-muted-foreground">{batchForCategory(p.category)} · {p.category}</p>}
                         <p className="text-xs text-muted-foreground">You receive ₦{Number(p.price).toLocaleString()} · buyers see ₦{displayPrice(Number(p.price)).toLocaleString()} · stock {p.stock}</p>
                       </div>
                       <Badge variant={p.is_active && !shopPending ? "default" : "secondary"} className="text-[10px]">
@@ -138,6 +147,7 @@ export function ProductManager({ sellerId, shopPending = false }: { sellerId: st
       {(creating || editing) && (
         <ProductDialog
           sellerId={sellerId}
+          storeCategories={storeCategories}
           shopPending={shopPending}
           product={editing}
           onClose={() => { setCreating(false); setEditing(null); }}
@@ -161,15 +171,15 @@ export function ProductManager({ sellerId, shopPending = false }: { sellerId: st
   );
 }
 
-function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = false }: {
-  sellerId: string; product: Product | null; onClose: () => void; onSaved: () => void; shopPending?: boolean;
+function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = false, storeCategories = [] }: {
+  sellerId: string; product: Product | null; onClose: () => void; onSaved: () => void; shopPending?: boolean; storeCategories?: string[];
 }) {
   const [form, setForm] = useState({
     name: product?.name ?? "",
     description: product?.description ?? "",
     price: product?.price?.toString() ?? "",
     stock: product?.stock?.toString() ?? "0",
-    category: product?.category ?? "",
+    category: product?.category ?? (storeCategories.length === 1 ? storeCategories[0] : ""),
     is_active: product?.is_active ?? true,
   });
   const [images, setImages] = useState<string[]>(product?.images ?? []);
@@ -259,6 +269,10 @@ function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = fals
     if (!Number.isFinite(price) || price < 0) return toast.error("Invalid price");
     if (!Number.isInteger(stock) || stock < 0) return toast.error("Invalid stock");
     if (form.description.length > 2000) return toast.error("Description too long");
+    if (storeCategories.length > 0 && !form.category)
+      return toast.error("Choose which of your store categories this product goes under.");
+    if (storeCategories.length > 0 && form.category && !storeCategories.includes(form.category) && form.category !== product?.category)
+      return toast.error("Post under one of your store categories — add it in Store & theme first (twice-a-month limit).");
     const min = minPrice.trim() === "" ? null : parseFloat(minPrice);
     if (min !== null && (!Number.isFinite(min) || min <= 0)) return toast.error("Invalid lowest price");
     if (min !== null && min >= price) return toast.error("Lowest amount must be below your price");
@@ -332,8 +346,31 @@ function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = fals
               <Input type="number" step="1" min="0" value={form.stock} onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value }))} />
             </div>
             <div>
-              <Label>Category</Label>
-              <Input value={form.category} maxLength={60} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
+              <Label>Category *</Label>
+              {storeCategories.length > 0 ? (
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <option value="">Choose batch category…</option>
+                  {CATEGORY_BATCHES.map((batch) => {
+                    const mine = batch.categories.filter((c) => storeCategories.includes(c));
+                    if (!mine.length) return null;
+                    return (
+                      <optgroup key={batch.name} label={batch.name}>
+                        {mine.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </optgroup>
+                    );
+                  })}
+                  {product?.category && !storeCategories.includes(product.category) && (
+                    <option value={product.category}>{product.category} (current)</option>
+                  )}
+                </select>
+              ) : (
+                <Input value={form.category} maxLength={60} placeholder="Set store categories first"
+                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
+              )}
             </div>
           </div>
           <div>

@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 
 import { ThemePicker, type StoreTheme as Theme } from "@/components/theme-picker";
+import { CategoryPicker } from "@/components/category-picker";
+import { categoryEditsLeft, nextCategoryEditDate } from "@/lib/constants";
 
 type SellerRow = {
   id: string;
@@ -19,6 +21,8 @@ type SellerRow = {
   logo_url: string | null;
   banner_url: string | null;
   theme_id: string | null;
+  category?: string | null;
+  categories?: string[] | null;
 };
 
 export function StoreSettings({ seller, onChange }: { seller: SellerRow; onChange: () => void }) {
@@ -32,6 +36,42 @@ export function StoreSettings({ seller, onChange }: { seller: SellerRow; onChang
   const [logoUrl, setLogoUrl] = useState(seller.logo_url);
   const [bannerUrl, setBannerUrl] = useState(seller.banner_url);
   const [saving, setSaving] = useState(false);
+  // Category batches + twice-a-month edit limit (Mark, 14 Dec 2026).
+  const initialCategories = seller.categories?.length
+    ? seller.categories
+    : seller.category
+      ? [seller.category === "Fashion" ? "Fashion & Apparel" : seller.category === "Beauty" ? "Beauty & Skincare" : seller.category]
+      : [];
+  const [categories, setCategories] = useState<string[]>(initialCategories);
+  const [editsThisMonth, setEditsThisMonth] = useState<number | null>(null);
+  const [savingCategories, setSavingCategories] = useState(false);
+  const categoriesChanged = JSON.stringify([...categories].sort()) !== JSON.stringify([...initialCategories].sort());
+  const editsLeft = editsThisMonth === null ? null : categoryEditsLeft(editsThisMonth);
+
+  useEffect(() => {
+    const start = new Date();
+    start.setDate(1); start.setHours(0, 0, 0, 0);
+    void supabase
+      .from("seller_category_edits")
+      .select("id", { count: "exact", head: true })
+      .eq("seller_id", seller.id)
+      .gte("created_at", start.toISOString())
+      .then(({ count, error }) => setEditsThisMonth(error ? 0 : (count ?? 0)));
+  }, [seller.id]);
+
+  async function saveCategories() {
+    if (categories.length === 0) return toast.error("Choose at least one category.");
+    setSavingCategories(true);
+    const { error } = await supabase
+      .from("sellers")
+      .update({ categories, category: categories[0] })
+      .eq("id", seller.id);
+    setSavingCategories(false);
+    if (error) return toast.error(error.message);
+    setEditsThisMonth((n) => (n === null ? n : n + 1));
+    toast.success("Categories updated");
+    onChange();
+  }
   const logoRef = useRef<HTMLInputElement>(null);
   const bannerRef = useRef<HTMLInputElement>(null);
 
@@ -118,6 +158,36 @@ export function StoreSettings({ seller, onChange }: { seller: SellerRow; onChang
                 {bannerUrl && <Button type="button" variant="ghost" size="sm" onClick={() => setBannerUrl(null)}>Remove</Button>}
               </div>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-5 space-y-4">
+          <h3 className="font-serif text-lg">Store categories</h3>
+          <p className="text-sm text-muted-foreground">
+            Your batches decide where buyers find you and what you can post.
+            Sell phones and clothes? Pick from both the Gadgets and Clothes batches.
+            Categories can be chosen or edited <strong>twice a month</strong> — your signup
+            choice counted as the first in your first month.
+          </p>
+          <CategoryPicker value={categories} onChange={setCategories} disabled={editsLeft === 0} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold text-[var(--brand-green-deep)]">
+              {editsLeft === null
+                ? "Checking your category changes…"
+                : editsLeft > 0
+                  ? `${editsLeft} category change${editsLeft === 1 ? "" : "s"} left this month`
+                  : `No category changes left this month — next change ${nextCategoryEditDate().toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}`}
+            </p>
+            <Button
+              type="button"
+              onClick={saveCategories}
+              disabled={savingCategories || !categoriesChanged || editsLeft === 0 || categories.length === 0}
+              className="rounded-full"
+            >
+              {savingCategories ? "Saving…" : "Save categories"}
+            </Button>
           </div>
         </CardContent>
       </Card>
