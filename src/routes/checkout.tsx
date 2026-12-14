@@ -126,7 +126,7 @@ function CheckoutPage() {
                   customerEmail: email.trim(),
                   customerPhone: phone.trim(),
                   deliveryAddress: address.trim(), deliveryArea: area, logisticsCompanyId: companyId,
-                  deliveryLat: null,
+                          deliveryLat: null,
                   deliveryLng: null,
                   items: items.map((i) => ({
                     productId: i.productId,

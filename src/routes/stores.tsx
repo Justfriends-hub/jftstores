@@ -1,5 +1,6 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { liveShopOrFilter } from "@/lib/subscription";
 import { z } from "zod";
 import { PageShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,15 +20,15 @@ export const Route = createFileRoute("/stores")({
     const origin = getSeoOrigin();
     return {
     meta: [
-      { title: "Browse stores — JFT STORES — MARKETPLACE | Highly Recommended & Active" },
-      { name: "description", content: "Join the active community at JFT STORES — MARKETPLACE — highly recommended. Browse verified independent shops by category: fashion, food, beauty, jewelry and more. Fully live and ready to shop." },
-      { property: "og:title", content: "Browse stores — JFT STORES — MARKETPLACE | Highly Recommended & Active" },
-      { property: "og:description", content: "Join the active community — shop verified live stores on JFT STORES — MARKETPLACE. Fashion, food, beauty, jewelry and more — highly recommended marketplace, fully functional." },
+      { title: "Browse Stores & Negotiate Prices — JFT Stores Nigeria" },
+      { name: "description", content: "Browse independent Nigerian stores on JFT Stores, negotiate the price with sellers, then pay protected on the website. Fashion, food, beauty, tech and more — Port Harcourt delivery, one cart." },
+      { property: "og:title", content: "Browse Stores & Negotiate Prices — JFT Stores Nigeria" },
+      { property: "og:description", content: "First negotiate your price. Then pay protected on JFT Stores — one cart across independent Nigerian stores, Port Harcourt delivery, buyer protection when you pay on the website." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${origin}/stores` },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Browse stores — JFT STORES — MARKETPLACE" },
-      { name: "twitter:description", content: "Join the active community — shop verified live stores on JFT STORES — MARKETPLACE." },
+      { name: "twitter:title", content: "Browse Stores & Negotiate Prices — JFT Stores" },
+      { name: "twitter:description", content: "First negotiate your price. Then pay protected on JFT Stores — one cart across independent Nigerian stores, Port Harcourt delivery, buyer protection when you pay on the website." },
     ],
     links: [{ rel: "canonical", href: `${origin}/stores` }],
   };
@@ -53,6 +54,7 @@ function StoresPage() {
         .from("sellers")
         .select("id, slug, business_name, description, logo_url, banner_url, category")
         .eq("status", "approved")
+        .or(liveShopOrFilter())
         .order("is_featured", { ascending: false })
         .order("created_at", { ascending: false });
       if (category) {
@@ -86,7 +88,7 @@ function StoresPage() {
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
           <span className="mr-1.5 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-green-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
           </span>
           Shop from verified independent sellers. Tap any shop to enter their world.
         </p>
@@ -127,10 +129,10 @@ function StoresPage() {
           </div>
         ) : !stores || stores.length === 0 ? (
           <div className="rounded-3xl border border-border bg-card p-12 text-center shadow-sm">
-            <div className="mx-auto w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">● Live & Verified — Highly Recommended</div>
+            <div className="mx-auto w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">● Negotiate • Pay Protected</div>
             <h3 className="mt-3 font-serif text-xl">No shops match yet</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              {q || category ? "Try clearing your filters." : "JFT STORES — MARKETPLACE is fully active — explore live stores, or join the community and open your shop today."}
+              {q || category ? "Try clearing your filters." : "Negotiate prices with sellers and pay protected on JFT — or open your own shop, first month free."}
             </p>
           </div>
         ) : (

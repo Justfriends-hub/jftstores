@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { ProductManager } from "@/components/dashboard/product-manager";
+import { SubscriptionBilling, FrozenBanner } from "@/components/dashboard/subscription-billing";
 import { StoreSettings } from "@/components/dashboard/store-settings";
 import { SellerMessages } from "@/components/dashboard/seller-messages";
 import { useUnreadMessages } from "@/lib/use-unread";
@@ -36,6 +37,8 @@ type Seller = {
   id: string; user_id: string; business_name: string; slug: string; status: string;
   description: string | null; whatsapp_number: string | null;
   logo_url: string | null; banner_url: string | null; theme_id: string | null;
+  trial_ends_at: string | null; subscription_plan: string | null;
+  subscription_period_end: string | null; subscription_status: string | null;
 };
 type OrderItem = {
   id: string; product_name: string; quantity: number;
@@ -55,7 +58,7 @@ function DashboardPage() {
   const loadSeller = useCallback(async (uid: string) => {
     const { data: s } = await supabase
       .from("sellers")
-      .select("id, user_id, business_name, slug, status, description, whatsapp_number, logo_url, banner_url, theme_id")
+      .select("id, user_id, business_name, slug, status, description, whatsapp_number, logo_url, banner_url, theme_id, trial_ends_at, subscription_plan, subscription_period_end, subscription_status")
       .eq("user_id", uid)
       .maybeSingle();
     if (!s) { navigate({ to: "/sell", replace: true }); return null; }
@@ -137,6 +140,8 @@ function DashboardPage() {
           </div>
         </header>
 
+        <FrozenBanner seller={seller} />
+
         {(!seller.logo_url || !seller.banner_url) && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--brand-orange)]/50 bg-[oklch(0.98_0.02_70)] p-4 shadow-sm">
             <p className="text-sm font-semibold text-[var(--brand-green-deep)]">
@@ -148,7 +153,7 @@ function DashboardPage() {
           </div>
         )}
 
-        <Tabs defaultValue={typeof window !== "undefined" && ["messages", "orders", "settings"].includes(new URLSearchParams(window.location.search).get("tab") ?? "") ? (new URLSearchParams(window.location.search).get("tab") as string) : "products"} className="w-full">
+        <Tabs defaultValue={typeof window !== "undefined" && ["messages", "orders", "settings", "billing"].includes(new URLSearchParams(window.location.search).get("tab") ?? "") ? (new URLSearchParams(window.location.search).get("tab") as string) : "products"} className="w-full">
           <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border border-border bg-card p-1 shadow-sm">
             <TabsTrigger value="products" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Products</TabsTrigger>
             <TabsTrigger value="settings" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Store &amp; theme</TabsTrigger>
@@ -156,6 +161,7 @@ function DashboardPage() {
               Messages
               <UnreadBadge count={sellerTotal} />
             </TabsTrigger>
+            <TabsTrigger value="billing" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Billing</TabsTrigger>
             <TabsTrigger value="orders" className="rounded-full px-4 py-2 font-semibold data-[state=active]:bg-[var(--brand-green)] data-[state=active]:text-white">Orders</TabsTrigger>
           </TabsList>
 
@@ -170,6 +176,11 @@ function DashboardPage() {
           <TabsContent value="messages" className="mt-6">
             <h2 className="mb-3 font-serif text-xl text-[var(--brand-green-deep)]">Customer <em className="text-[var(--brand-orange)]">messages</em></h2>
             <SellerMessages initialOpen={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("c") : null} />
+          </TabsContent>
+
+          <TabsContent value="billing" className="mt-6">
+            <h2 className="mb-3 font-serif text-xl text-[var(--brand-green-deep)]">Shop <em className="text-[var(--brand-orange)]">subscription</em></h2>
+            <SubscriptionBilling seller={seller} email={user?.email ?? ""} onRenewed={() => user && loadSeller(user.id)} />
           </TabsContent>
 
           <TabsContent value="orders" className="mt-6">

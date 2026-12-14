@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { liveShopOrFilter } from "@/lib/subscription";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,8 +30,8 @@ export const Route = createFileRoute("/category/$slug")({
     const cat = (loaderData as any)?.category ?? SLUG_MAP[params.slug] ?? "Category";
     const origin = typeof window !== "undefined" && window.location?.origin ? window.location.origin.replace(/\/$/, "") : "https://jftstores.shop";
     const url = `${origin}/category/${params.slug}`;
-    const title = `${cat} Stores in Nigeria — Buy ${cat} Online | JFT STORES — MARKETPLACE`;
-    const desc = `Shop ${cat} from verified Nigerian sellers on JFT STORES — MARKETPLACE. Highly recommended active marketplace — chat on WhatsApp, pay once with Paystack. Delivery across Nigeria. Join the active community.`;
+    const title = `${cat} in Nigeria — Negotiate Prices, Pay Protected | JFT Stores`;
+    const desc = `Shop ${cat} from independent Nigerian sellers on JFT Stores. Negotiate the price, then pay protected on the website — one cart, Paystack checkout, buyer protection, Port Harcourt delivery.`;
     const itemListLd = {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
@@ -88,7 +89,7 @@ function CategoryPage() {
   const { data: stores, isLoading } = useQuery({
     queryKey: ["category", category],
     queryFn: async () => {
-      const { data, error } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, banner_url, category").eq("status", "approved").or(categoryMatchTerms(category).map((t) => `category.ilike.%${t}%`).join(",")).order("is_featured", { ascending: false });
+      const { data, error } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, banner_url, category").eq("status", "approved").or(liveShopOrFilter()).or(categoryMatchTerms(category).map((t) => `category.ilike.%${t}%`).join(",")).order("is_featured", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -100,7 +101,7 @@ function CategoryPage() {
         <header className="ankara-pattern overflow-hidden rounded-[2rem] px-6 py-5 text-white shadow-md sm:p-6">
           <nav className="text-xs text-white/70"><Link to="/" className="hover:text-white">Home</Link> / <Link to="/stores" className="hover:text-white">Stores</Link> / {category}</nav>
           <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
           </span>
           <h1 className="mt-2.5 font-serif text-3xl leading-tight sm:text-4xl">
             {category} <em className="text-[var(--brand-orange)]">stores</em> in Nigeria
@@ -119,7 +120,7 @@ function CategoryPage() {
           </div>
         ) : !stores || stores.length === 0 ? (
           <div className="rounded-3xl border border-border bg-card p-10 text-center shadow-sm sm:p-12">
-            <div className="mx-auto w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">● Live &amp; Verified — Highly Recommended</div>
+            <div className="mx-auto w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">● Negotiate • Pay Protected</div>
             <h3 className="mt-3 font-serif text-xl text-[var(--brand-green-deep)]">No {category} shops <em className="text-[var(--brand-orange)]">yet</em></h3>
             <p className="mt-2 text-sm text-muted-foreground">Be first to open a {category.toLowerCase()} store — it’s free.</p>
             <Link to="/sell" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-orange)] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-950/30">Open your free shop <ArrowRight className="h-4 w-4" /></Link>

@@ -19,15 +19,15 @@ export const Route = createFileRoute("/sell")({
     const origin = getSeoOrigin();
     return {
     meta: [
-      { title: "Open your free shop — JFT STORES — MARKETPLACE | Highly Recommended" },
-      { name: "description", content: "Join the highly recommended active community at JFT STORES — MARKETPLACE. Create a free online storefront in minutes — fully live, verified and ready to sell. WhatsApp + Paystack built in." },
-      { property: "og:title", content: "Open your free shop — JFT STORES — MARKETPLACE | Highly Recommended" },
-      { property: "og:description", content: "Join the active community — open your free storefront on JFT STORES — MARKETPLACE. Live, verified and highly recommended." },
+      { title: "Open Your Shop — First Month Free | JFT Stores Nigeria" },
+      { name: "description", content: "Open your online shop on JFT Stores — first month free. Buyers negotiate prices with you and pay protected on the website. WhatsApp, Paystack and Port Harcourt delivery built in." },
+      { property: "og:title", content: "Open Your Shop — First Month Free | JFT Stores" },
+      { property: "og:description", content: "Open your shop on JFT Stores, first month free. Negotiate with buyers, get paid protected through the website." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${origin}/sell` },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Open your free shop — JFT STORES — MARKETPLACE" },
-      { name: "twitter:description", content: "Join the highly recommended active marketplace — open your free shop on JFT STORES — MARKETPLACE." },
+      { name: "twitter:title", content: "Open Your Shop — First Month Free | JFT Stores" },
+      { name: "twitter:description", content: "Open your shop on JFT Stores, first month free. Negotiate with buyers, get paid protected through the website." },
     ],
     links: [{ rel: "canonical", href: `${origin}/sell` }],
   };
@@ -190,7 +190,7 @@ function SellPage() {
         <section className="mx-auto max-w-2xl px-4 py-5 pb-14 sm:px-6 sm:py-8">
           <header className="ankara-pattern overflow-hidden rounded-[2rem] p-5 text-white shadow-md sm:p-6">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+              <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
             </span>
             <h1 className="mt-2.5 truncate font-serif text-3xl leading-tight sm:text-4xl">{seller.business_name}</h1>
             <div className="mt-3">
@@ -224,7 +224,7 @@ function SellPage() {
       <section className="mx-auto max-w-2xl px-4 py-4 pb-14 sm:px-6 sm:py-8">
         <header className="ankara-pattern overflow-hidden rounded-[2rem] px-5 py-4 text-white shadow-md">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
           </span>
           <h1 className="mt-2 font-serif text-[26px] leading-tight sm:text-4xl">
             Open your <em className="text-[var(--brand-orange)]">free shop</em>
@@ -312,7 +312,7 @@ function SellPage() {
             {!submitting && <ArrowRight className="ml-1.5 h-4 w-4" />}
           </Button>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1 text-[11px] font-medium text-[var(--brand-green-deep)]">
-            <span className="inline-flex items-center gap-1"><Store className="h-3.5 w-3.5 text-[var(--brand-orange)]" /> Free to open</span>
+            <span className="inline-flex items-center gap-1"><Store className="h-3.5 w-3.5 text-[var(--brand-orange)]" /> First month free, then ₦5,000/month or ₦50,000/year</span>
             <span className="inline-flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5 text-[var(--brand-orange)]" /> WhatsApp built in</span>
             <span className="inline-flex items-center gap-1"><ShoppingBag className="h-3.5 w-3.5 text-[var(--brand-orange)]" /> One cart checkout</span>
           </div>

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { liveShopOrFilter } from "@/lib/subscription";
 import type {} from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { readSitemapCache, writeSitemapCache } from "@/lib/sitemap-revalidate.server";
@@ -30,8 +31,6 @@ async function buildSitemap(baseUrl: string): Promise<string> {
     { path: "/", changefreq: "daily", priority: "1.0" },
     { path: "/stores", changefreq: "daily", priority: "0.9" },
     { path: "/sell", changefreq: "monthly", priority: "0.8" },
-    { path: "/login", changefreq: "yearly", priority: "0.3" },
-    { path: "/register", changefreq: "yearly", priority: "0.3" },
     { path: "/about", changefreq: "monthly", priority: "0.6" },
     { path: "/help", changefreq: "monthly", priority: "0.6" },
     { path: "/contact", changefreq: "monthly", priority: "0.5" },
@@ -41,7 +40,7 @@ async function buildSitemap(baseUrl: string): Promise<string> {
 
   // Storefronts: only approved sellers WITH at least one active product (no thin empty pages in sitemap)
   try {
-    const { data: sellers, error } = await supabase.from("sellers").select("id, slug, status").eq("status", "approved");
+    const { data: sellers, error } = await supabase.from("sellers").select("id, slug, status").eq("status", "approved").or(liveShopOrFilter());
     if (error) throw error;
     const ids = (sellers ?? []).map((s: any) => s.id);
     const productsBySeller = new Set<string>();
@@ -55,7 +54,7 @@ async function buildSitemap(baseUrl: string): Promise<string> {
   // PRODUCTS: biggest SEO surface — each product gets its own indexable URL
   // Only active products from approved sellers. This is what makes ChatGPT find "buy X in Nigeria"
   try {
-    const { data: sellers } = await supabase.from("sellers").select("id").eq("status", "approved");
+    const { data: sellers } = await supabase.from("sellers").select("id").eq("status", "approved").or(liveShopOrFilter());
     const ids = (sellers ?? []).map((s: any) => s.id);
     if (ids.length) {
       const { data: products, error: pErr } = await supabase.from("products").select("id, updated_at").eq("is_active", true).in("seller_id", ids).order("updated_at", { ascending: false }).limit(5000);
@@ -67,9 +66,7 @@ async function buildSitemap(baseUrl: string): Promise<string> {
   // CATEGORY dedicated SEO pages (preferred over query params for indexing)
   const catSlugs = ["fashion-apparel","beauty-skincare","home-decor","food-drink","art-crafts","jewelry","kids-baby","wellness"];
   for (const slug of catSlugs) entries.push({ path: `/category/${slug}`, changefreq: "weekly", priority: "0.7" });
-  // keep query variant as fallback but lower priority
-  const categories = ["Fashion & Apparel","Beauty & Skincare","Home & Decor","Food & Drink","Art & Crafts","Jewelry","Kids & Baby","Wellness"];
-  for (const c of categories) entries.push({ path: `/stores?category=${encodeURIComponent(c)}`, changefreq: "weekly", priority: "0.4" });
+  // Query-param category URLs intentionally excluded: /category/{slug} is canonical.
 
   const urls = entries.map((e) =>
     [

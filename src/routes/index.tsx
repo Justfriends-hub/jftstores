@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { isShopLive, liveShopOrFilter } from "@/lib/subscription";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
 import {
@@ -31,15 +32,15 @@ export const Route = createFileRoute("/")({
     const origin = getSeoOrigin();
     return {
     meta: [
-      { title: "JFT STORES — MARKETPLACE — Many stores, one cart | Highly Recommended" },
-      { name: "description", content: "JFT STORES — MARKETPLACE is a highly recommended active marketplace. Browse verified independent stores, negotiate with sellers, and check out in one cart. Join the active community and shop today." },
-      { property: "og:title", content: "JFT STORES — MARKETPLACE — Many stores, one cart | Highly Recommended" },
-      { property: "og:description", content: "Join the active community at JFT STORES — MARKETPLACE. Shop from verified independent stores and check out in one cart. Highly recommended, fully active and live." },
+      { title: "JFT Stores — Negotiate the Price, Pay Protected | Nigerian Marketplace" },
+      { name: "description", content: "Negotiate the price with sellers, then pay protected on JFT Stores. Shop independent Nigerian stores in one cart — Port Harcourt delivery, Paystack checkout and buyer protection on every order paid on JFT." },
+      { property: "og:title", content: "JFT Stores — Negotiate the Price, Pay Protected | Nigerian Marketplace" },
+      { property: "og:description", content: "First negotiate your price. Then pay protected on JFT Stores — one cart across independent Nigerian stores, Port Harcourt delivery, buyer protection when you pay on the website." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${origin}/` },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "JFT STORES — MARKETPLACE — Many stores, one cart | Highly Recommended" },
-      { name: "twitter:description", content: "Join the active community at JFT STORES — MARKETPLACE. Shop from verified independent stores and check out in one cart." },
+      { name: "twitter:title", content: "JFT Stores — Negotiate the Price, Pay Protected | Nigerian Marketplace" },
+      { name: "twitter:description", content: "First negotiate your price. Then pay protected on JFT Stores — one cart across independent Nigerian stores, Port Harcourt delivery, buyer protection when you pay on the website." },
     ],
     links: [{ rel: "canonical", href: `${origin}/` }],
   };
@@ -202,6 +203,7 @@ function HomePage() {
         .from("sellers")
         .select("id, slug, business_name, description, logo_url, banner_url, category, is_featured")
         .eq("status", "approved")
+        .or(liveShopOrFilter())
         .order("is_featured", { ascending: false })
         .order("created_at", { ascending: false })
         .limit(8);
@@ -242,10 +244,10 @@ function HomePage() {
       }
       const sellerIds = [...new Set(rows.map((p) => p.seller_id).filter(Boolean))];
       const { data: sellers } = sellerIds.length
-        ? await supabase.from("sellers").select("id, business_name, slug").in("id", sellerIds)
+        ? await supabase.from("sellers").select("id, business_name, slug, trial_ends_at, subscription_period_end").in("id", sellerIds)
         : { data: [] as { id: string; business_name: string; slug: string }[] };
       const byId = new Map((sellers ?? []).map((s) => [s.id, s]));
-      return rows.map((p) => ({ ...p, seller: byId.get(p.seller_id) ?? null }));
+      return rows.filter((p) => isShopLive(byId.get(p.seller_id))).map((p) => ({ ...p, seller: byId.get(p.seller_id) ?? null }));
     },
   });
 
@@ -301,14 +303,14 @@ function HomePage() {
           </svg>
           <div className="relative flex min-h-[150px] max-w-xl flex-col justify-center py-2 pl-[52px] pr-4 sm:min-h-0 sm:px-10 sm:py-16">
             <p className="text-[9.5px] font-bold tracking-[0.14em] text-[var(--brand-orange)] sm:text-xs">
-              WARM DEALS, EVERY DAY
+              NEGOTIATE PRICE • PAY PROTECTED
             </p>
             <h1 className="mt-1.5 max-w-[195px] font-serif text-[23px] leading-[1.02] text-balance text-[var(--brand-green-deep)] sm:mt-3 sm:max-w-none sm:text-5xl">
               Shop from your{" "}
               <em className="text-[var(--brand-orange)]">favourite</em> stores.
             </h1>
             <p className="mt-1 max-w-[182px] text-[11px] leading-snug text-foreground/80 sm:mt-4 sm:whitespace-normal sm:text-lg">
-              Groceries, fashion, tech &amp; more — all in one cart.
+              Make an offer, agree your price — then pay protected on JFT. Many stores, one cart.
             </p>
             <div className="mt-2 sm:mt-7">
               <Button
@@ -624,17 +626,17 @@ function HomePage() {
 function EmptyMakersCallout() {
   return (
     <div className="rounded-3xl border border-border bg-card p-10 text-center shadow-sm">
-      <div className="mx-auto w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">● Active & Live — Highly Recommended</div>
-      <h3 className="mt-3 font-serif text-xl">Join our active community</h3>
+      <div className="mx-auto w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">● Negotiate • Pay Protected</div>
+      <h3 className="mt-3 font-serif text-xl">Negotiate. Pay protected.</h3>
       <p className="mt-2 text-sm text-muted-foreground">
-        JFT STORES — MARKETPLACE is fully functional and active. Shop from verified live stores today, or open your own free shop and start selling instantly.
+        Make sellers an offer, agree your price, and pay protected through the website — or open your own shop, first month free.
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         <Button asChild className="rounded-full bg-[var(--brand-green)] text-white hover:bg-[var(--brand-green-deep)]">
           <Link to="/stores">Shop live stores</Link>
         </Button>
         <Button asChild variant="outline" className="rounded-full">
-          <Link to="/sell">Open your free shop</Link>
+          <Link to="/sell">Open your shop — first month free</Link>
         </Button>
       </div>
     </div>

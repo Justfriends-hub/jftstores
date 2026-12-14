@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { isShopFrozen } from "@/lib/subscription";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ShoppingBag, MessageCircle, Store, ShieldCheck, Truck, RotateCcw, Star } from "lucide-react";
@@ -34,8 +35,8 @@ export const Route = createFileRoute("/product/$id")({
     if (error) throw error;
     if (!product) throw notFound();
     // must be from approved seller, else 404 (don't index pending sellers)
-    const { data: seller } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, category, status").eq("id", product.seller_id).maybeSingle();
-    if (!seller || (seller as any).status !== "approved") throw notFound();
+    const { data: seller } = await supabase.from("sellers").select("id, slug, business_name, description, logo_url, category, status, trial_ends_at, subscription_period_end").eq("id", product.seller_id).maybeSingle();
+    if (!seller || (seller as any).status !== "approved" || isShopFrozen(seller as never)) throw notFound();
 
     // related products (same category or same seller)
     const { data: related } = await supabase.from("products").select("id, name, price, images, category").eq("is_active", true).eq("seller_id", product.seller_id).neq("id", product.id).limit(4);
@@ -49,7 +50,7 @@ export const Route = createFileRoute("/product/$id")({
     if (!p || !s) return { meta: [{ title: "Product — JFT STORES — MARKETPLACE" }] };
     const url = `${origin}/product/${params.id}`;
     const title = `${p.name} — ₦${Number(p.price).toLocaleString()} | ${s.business_name} | JFT STORES — MARKETPLACE`;
-    const desc = p.description ? `${p.description.slice(0, 155)}` : `Buy ${p.name} from ${s.business_name} on JFT STORES — MARKETPLACE. Highly recommended • WhatsApp ordering • Paystack checkout • Delivery in Nigeria. Join the active community.`;
+    const desc = p.description ? `${p.description.slice(0, 110)} Negotiate the price — pay protected on JFT Stores.` : `Buy ${p.name} from ${s.business_name} on JFT Stores. Negotiate the price, then pay protected on the website — Paystack checkout, buyer protection, Port Harcourt delivery.`;
     const image = p.images?.[0] ?? s.logo_url ?? `${origin}/icon-512.png`;
     const availability = p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
 
@@ -58,7 +59,7 @@ export const Route = createFileRoute("/product/$id")({
       "@context": "https://schema.org",
       "@type": "Product",
       name: p.name,
-      description: p.description ?? `Buy ${p.name} from ${s.business_name}`,
+      description: p.description ?? `Buy ${p.name} from ${s.business_name} — negotiate the price and pay protected on JFT Stores`,
       image: p.images?.length ? p.images : [image],
       sku: p.id,
       category: p.category ?? s.category ?? undefined,
@@ -229,7 +230,7 @@ function ProductPage() {
           {/* Details card */}
           <div className="h-fit rounded-3xl border border-border bg-card p-5 shadow-sm">
             <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-green-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+              <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
             </span>
             <h1 className="mt-3 font-serif text-2xl leading-tight text-[var(--brand-green-deep)]">{product.name}</h1>
             <p className="mt-1 text-xs text-muted-foreground">

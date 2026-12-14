@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { isShopFrozen } from "@/lib/subscription";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { MessageCircle, ShoppingBag, ArrowRight, Plus, Minus, BadgeCheck, Heart } from "lucide-react";
@@ -31,12 +32,12 @@ export const Route = createFileRoute("/store/$slug")({
     const savedSlug = SAVED_SLUG_BY_CLEAN[params.slug] ?? params.slug;
     const { data: seller, error } = await supabase
       .from("sellers")
-      .select("id, slug, business_name, description, logo_url, banner_url, category, status, themes(slug, css_config)")
+      .select("id, slug, business_name, description, logo_url, banner_url, category, status, trial_ends_at, subscription_period_end, themes(slug, css_config)")
       .eq("slug", savedSlug)
       .eq("status", "approved")
       .maybeSingle();
     if (error) throw error;
-    if (!seller) throw notFound();
+    if (!seller || isShopFrozen(seller as never)) throw notFound();
     const { data: products } = await supabase
       .from("products")
       .select("id, name, description, price, images, stock, category")
@@ -49,8 +50,8 @@ export const Route = createFileRoute("/store/$slug")({
     const origin = typeof window !== "undefined" && window.location?.origin ? window.location.origin.replace(/\/$/, "") : "https://jftstores.shop";
     const url = `${origin}/store/${params.slug}`;
     const name = loaderData?.seller.business_name ?? "Store";
-    const title = `${name} — JFT STORES — MARKETPLACE | Highly Recommended`;
-    const desc = loaderData?.seller.description ?? `Shop ${name} on JFT STORES — MARKETPLACE — highly recommended active marketplace. Join the community and shop now.`;
+    const title = `${name} — Negotiate Prices, Pay Protected | JFT Stores`;
+    const desc = loaderData?.seller.description ? `${loaderData.seller.description} Negotiate the price and pay protected on JFT Stores.` : `Shop ${name} on JFT Stores — negotiate the price with the seller, then pay protected on the website with buyer protection. Port Harcourt delivery, one cart.`;
     const image = loaderData?.seller.banner_url ?? loaderData?.seller.logo_url ?? null;
     const products = loaderData?.products ?? [];
     const theme = loaderData?.seller.themes?.slug ?? null;
@@ -229,7 +230,7 @@ function StorePage() {
             )}
             <div className="relative px-5 py-6 sm:px-10 sm:py-10">
               <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-700 shadow-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Active &amp; Live — Highly Recommended
+                <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> Negotiate • Pay Protected
               </span>
               <div className="mt-4 flex items-center gap-4">
                 <span className="grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-2xl bg-white/15 font-serif text-[28px] font-bold ring-1 ring-white/40 sm:h-24 sm:w-24 sm:text-4xl">

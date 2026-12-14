@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { setSellerStatus, updateSeller } from "@/lib/admin.functions";
 import { sanitizeSearchTerm } from "@/lib/search";
+import { isShopFrozen, daysLeft } from "@/lib/subscription";
 
 export const Route = createFileRoute("/admin/stores")({
   component: StoresPage,
@@ -21,7 +22,7 @@ type Store = {
   id: string; business_name: string; slug: string; category: string | null;
   status: string; is_featured: boolean; rank: number;
   total_revenue: number; total_orders: number;
-  created_at: string; user_id: string;
+  created_at: string; user_id: string; trial_ends_at: string | null; subscription_period_end: string | null; subscription_plan: string | null;
   product_count: number; visits: number;
 };
 
@@ -45,7 +46,7 @@ function StoresPage() {
     setLoading(true);
     let qb = supabase
       .from("sellers")
-      .select("id, business_name, slug, category, status, is_featured, rank, total_revenue, total_orders, created_at, user_id", { count: "exact" });
+      .select("id, business_name, slug, category, status, is_featured, rank, total_revenue, total_orders, created_at, user_id, trial_ends_at, subscription_period_end, subscription_plan", { count: "exact" });
     const term = sanitizeSearchTerm(q);
     if (term) qb = qb.or(`business_name.ilike.%${term}%,slug.ilike.%${term}%,category.ilike.%${term}%`);
     if (sort === "newest") qb = qb.order("created_at", { ascending: false });
@@ -134,7 +135,7 @@ function StoresPage() {
                       <div className="text-xs text-muted-foreground">/store/{s.slug}</div>
                     </TableCell>
                     <TableCell className="text-xs">{s.category || "—"}</TableCell>
-                    <TableCell><Badge variant={s.status === "approved" ? "default" : s.status === "suspended" ? "destructive" : "secondary"}>{s.status}</Badge></TableCell>
+                    <TableCell><Badge variant={s.status === "approved" ? "default" : s.status === "suspended" ? "destructive" : "secondary"}>{s.status}</Badge> {isShopFrozen(s) ? <Badge variant="destructive">❄️ Frozen</Badge> : <Badge variant="outline">{daysLeft(s)}d left{s.subscription_plan ? ` · ${s.subscription_plan}` : " · trial"}</Badge>}</TableCell>
                     <TableCell className="text-right">{s.product_count}</TableCell>
                     <TableCell className="text-right">{s.visits}</TableCell>
                     <TableCell className="text-right">{s.total_orders}</TableCell>
