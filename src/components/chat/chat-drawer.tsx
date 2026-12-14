@@ -19,6 +19,7 @@ import {
   markConversationRead,
 } from "@/lib/chat.functions";
 import { ReportIssueButton } from "@/components/report-issue";
+import { baseFromDisplay, displayPrice } from "@/lib/cashback";
 
 type Msg = {
   id: string;
@@ -265,7 +266,7 @@ export function ChatDrawer({
               <div className="rounded-xl border border-border p-3 space-y-2">
                 <div className="text-xs font-semibold">Send a Price Offer</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {header.products.name} · Original: ₦{Number(header.products.price).toLocaleString()}
+                  {header.products.name} · Buyers see ₦{displayPrice(Number(header.products.price)).toLocaleString()} · you receive ₦{Number(header.products.price).toLocaleString()}
                 </div>
                 <div className="flex gap-2">
                   <Input
@@ -273,7 +274,7 @@ export function ChatDrawer({
                     min={1}
                     value={offer}
                     onChange={(e) => setOffer(e.target.value)}
-                    placeholder="New price (NGN)"
+                    placeholder="Buyer price (NGN)"
                     className="h-10"
                   />
                   <Button onClick={handleOffer} className="h-10 rounded-full">Send Offer</Button>
@@ -284,7 +285,7 @@ export function ChatDrawer({
               <div className="rounded-xl border border-border p-3 space-y-2">
                 <div className="text-xs font-semibold">Make an Offer</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {header.products.name} · Listed: ₦{Number(header.products.price).toLocaleString()}
+                  {header.products.name} · Listed: ₦{displayPrice(Number(header.products.price)).toLocaleString()}
                 </div>
                 <div className="flex gap-2">
                   <Input
@@ -329,6 +330,9 @@ function MessageBubble({
         <div className="mt-1 text-[13px]">{m.content}</div>
         <div className="mt-2 text-xs">
           New offer: <span className="font-bold">₦{Number(m.offer_amount ?? 0).toLocaleString()}</span>
+          {((m.sender_role === "customer" && !mine) || (m.sender_role === "seller" && mine)) && (
+            <span className="text-muted-foreground"> · you receive ₦{baseFromDisplay(Number(m.offer_amount ?? 0)).toLocaleString()}</span>
+          )}
         </div>
         {status === "pending" && canRespond && m.negotiation_id && (
           <div className="mt-3 flex gap-2">
