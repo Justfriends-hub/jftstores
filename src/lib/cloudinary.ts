@@ -119,13 +119,10 @@ function uploadWithProgress(
   return new Promise((resolve, reject) => {
     const body = new FormData();
     body.append("file", blob, filename);
-    body.append("upload_preset", UPLOAD_PRESET);
 
     const xhr = new XMLHttpRequest();
-    xhr.open(
-      "POST",
-      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
-    );
+    // Same-origin proxy: direct-to-Cloudinary dropped on some mobile networks.
+    xhr.open("POST", "/api/upload-image");
     xhr.timeout = UPLOAD_TIMEOUT_MS;
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable && onProgress) {
