@@ -241,7 +241,7 @@ function CheckoutPage() {
               <span className="text-muted-foreground">Delivery (Port Harcourt)</span>
               <span className="font-semibold">{deliveryFee > 0 ? `₦${deliveryFee.toLocaleString()}` : "No company for this area yet"}</span>
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">Delivery by {quotes.find((q) => q.companyId === companyId)?.companyName ?? "a JFT logistics partner"} to {area}. Track it in My orders; give the rider your delivery code on arrival.</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">Delivery is handled by the store owner to {area}.</p>
             {creditBalance > 0 && (
               <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--brand-green)]/40 bg-[oklch(0.97_0.03_150)] p-3 text-sm">
                 <span><span className="font-bold text-[var(--brand-green-deep)]">Use my JFT credit</span><br />
@@ -251,7 +251,7 @@ function CheckoutPage() {
               </label>
             )}
             <p className="mt-3 rounded-2xl bg-[oklch(0.98_0.02_70)] p-3 text-xs font-semibold text-[var(--brand-green-deep)]">
-              🎉 Pay on JFT, get 5% back — this order earns you ₦{creditEarned.toLocaleString()} credit for next time.
+              Your money is fully protected by us when you pay through JFT — and you get 5% back: this order earns you ₦{creditEarned.toLocaleString()}.
             </p>
             <div className="mt-2 flex items-baseline justify-between border-t border-border pt-3">
               <span className="text-sm text-muted-foreground">Grand total</span>
@@ -310,7 +310,7 @@ function CheckoutPage() {
               {paying ? "Processing…" : `Pay ₦${grandTotal.toLocaleString()} with Paystack`}
             </Button>
             <p className="mt-3 hidden md:flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-              <ShieldCheck className="h-3.5 w-3.5" /> Encrypted · verified server-side · In-app deals protected: report an issue, admin reviews the chat
+              <ShieldCheck className="h-3.5 w-3.5" /> Pay through JFT and your money is fully protected by us
             </p>
           </div>
         </div>
