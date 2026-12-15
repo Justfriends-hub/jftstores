@@ -32,9 +32,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-/** JFT logo — green bag mark chosen by Mark 15 Dec 2026. */
+/** JFT logo — coded wordmark (no image asset needed, always crisp). */
 export function JftLogo({ light = false }: { light?: boolean }) {
-  return <img src="/logo-jft.png" alt="JFT Stores" className="h-12 w-auto rounded-xl object-contain sm:h-14" />;
+  return (<span className="flex items-center gap-2" aria-label="JFT Stores"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary text-lg font-black tracking-tight text-primary-foreground shadow-sm">J<span className="-ml-0.5 text-accent">FT</span></span><span className={`hidden text-xl font-extrabold tracking-tight sm:block ${light ? "text-white" : "text-foreground"}`}>JFT <span className="text-primary">Stores</span></span></span>);
 }
 
 function SearchPill({ className = "" }: { className?: string }) {
