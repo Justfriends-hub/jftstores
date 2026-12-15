@@ -234,12 +234,10 @@ function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = fals
   async function uploadFiles(files: FileList) {
     const room = 8 - images.length - pending.length;
     if (room <= 0) return toast.error("Max 8 images");
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData.user?.id) return toast.error("Not signed in");
     const entries: PendingUpload[] = [];
     for (const f of Array.from(files).slice(0, room)) {
       const heic = /image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name);
-      if (!ALLOWED.includes(f.type) && !heic) { toast.error(`${f.name}: must be jpg/png/webp`); continue; }
+      if (f.type && !ALLOWED.includes(f.type) && !heic && !f.type.startsWith("image/")) { toast.error(`${f.name}: must be jpg/png/webp`); continue; }
       if (f.size > MAX) { toast.error(`${f.name}: photo too large (max 25MB)`); continue; }
       entries.push({
         id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -374,7 +372,7 @@ function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = fals
             </div>
           </div>
           <div>
-            <Label>Images ({images.length}/8)</Label>
+            <Label>Images ({images.length + pending.length}/8)</Label>
             <div className="mt-2 flex flex-wrap gap-2">
               {images.map((url, i) => (
                 <div key={url} className="relative h-20 w-20 rounded-md overflow-hidden border">
@@ -427,7 +425,7 @@ function ProductDialog({ sellerId, product, onClose, onSaved, shopPending = fals
                 {pending.find((p) => p.status === "error")?.error}
               </p>
             )}
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple className="hidden"
+            <input ref={fileRef} type="file" accept="image/*" multiple className="hidden"
               onChange={(e) => { if (e.target.files) void uploadFiles(e.target.files); e.target.value = ""; }} />
           </div>
           <div className="rounded-xl border border-dashed border-border p-3 space-y-2">
