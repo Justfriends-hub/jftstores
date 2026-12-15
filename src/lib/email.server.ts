@@ -14,7 +14,7 @@ export function renderNotificationEmail(n: {
   body: string;
   url: string | null;
 }) {
-  if (n.subject.startsWith("Welcome to JFT Stores")) {
+  if (n.subject.startsWith("Welcome to")) {
     const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
 <body style="margin:0;background:#122e20;font-family:Arial,Helvetica,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
