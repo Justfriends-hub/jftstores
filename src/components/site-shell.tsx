@@ -32,43 +32,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-/** JFT wordmark — green J, orange FT, leaf swoosh, STORES letterspaced below. */
+/** JFT logo — green bag mark chosen by Mark 15 Dec 2026. */
 export function JftLogo({ light = false }: { light?: boolean }) {
-  return (
-    <span className="relative inline-flex flex-col leading-none select-none">
-      <svg
-        viewBox="0 0 40 14"
-        className="absolute -top-2.5 left-1 h-3.5 w-12"
-        aria-hidden="true"
-      >
-        <path
-          d="M2 12 Q14 0 38 3 Q22 5 12 12 Q6 15 2 12 Z"
-          fill="var(--brand-orange)"
-        />
-        <path
-          d="M4 12 Q16 4 34 4"
-          fill="none"
-          stroke="var(--brand-green)"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-      </svg>
-      <span className="text-[24px] font-black italic leading-[0.95] tracking-tight sm:text-[34px]">
-        <span className={light ? "text-white" : "text-[var(--brand-green)]"}>J</span>
-        <span className="text-[var(--brand-orange)]">FT</span>
-      </span>
-      <span
-        className={`mt-0.5 text-[9px] font-bold tracking-[0.42em] ${
-          light ? "text-white/85" : "text-[var(--brand-green)]"
-        }`}
-      >
-        STORES
-      </span>
-      <svg viewBox="0 0 64 6" className="mt-0.5 h-1.5 w-16 self-end" aria-hidden="true">
-        <path d="M2 5 Q32 -2 62 3" fill="none" stroke="var(--brand-orange)" strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
-    </span>
-  );
+  return <img src="/logo-jft.png" alt="JFT Stores" className="h-12 w-auto rounded-xl object-contain sm:h-14" />;
 }
 
 function SearchPill({ className = "" }: { className?: string }) {
