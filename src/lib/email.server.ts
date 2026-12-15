@@ -20,7 +20,7 @@ export function renderNotificationEmail(n: {
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%">
 <tr><td align="center" background="https://jftstores.shop/hero.jpg" style="background:#14532d url('https://jftstores.shop/hero.jpg') center/cover;padding:44px 24px 52px">
-<img src="https://jftstores.shop/logo-email.png" width="96" height="96" alt="JFT Stores" style="border-radius:22px;background:#fff">
+<img src="https://jftstores.shop/icon-512.png" width="96" height="96" alt="JFT Stores" style="border-radius:22px;background:#fff">
 <div style="color:#ffffff;font-size:40px;font-weight:800;letter-spacing:1px;margin-top:16px;text-shadow:0 2px 12px rgba(0,0,0,.45)">JFT STORES</div>
 <div style="color:#fbbf24;font-size:14px;font-weight:700;letter-spacing:2px;margin-top:8px">NEGOTIATE &bull; PAY PROTECTED &bull; 5% BACK</div>
 <div style="color:#e7f5ea;font-size:16px;margin-top:10px">Many stores, one cart — shop small, live warm.</div>
@@ -48,7 +48,7 @@ export function renderNotificationEmail(n: {
 <html><body style="margin:0;background:#122e20;font-family:Arial,Helvetica,sans-serif;color:#1c2b21">
 <div style="max-width:520px;margin:0 auto;padding:24px 16px">
   <div style="background:#14532d url(https://jftstores.shop/hero.jpg) center/cover;border-radius:20px 20px 0 0;padding:28px 24px;text-align:center">
-    <img src="https://jftstores.shop/logo-email.png" width="64" height="64" alt="JFT Stores" style="border-radius:16px;background:#fff">
+    <img src="https://jftstores.shop/icon-512.png" width="64" height="64" alt="JFT Stores" style="border-radius:16px;background:#fff">
     <div style="color:#fff;font-size:28px;font-weight:800;letter-spacing:1px;margin-top:10px;text-shadow:0 2px 10px rgba(0,0,0,.5)">JFT STORES</div>
     <div style="color:#fbbf24;font-size:12px;font-weight:700;letter-spacing:1px;margin-top:4px">NEGOTIATE &bull; PAY PROTECTED &bull; 5% BACK</div>
   </div>
