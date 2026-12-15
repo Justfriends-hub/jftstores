@@ -45,13 +45,14 @@ export function renderNotificationEmail(n: {
   }
   const link = n.url ? (n.url.startsWith("http") ? n.url : `${SITE}${n.url}`) : SITE;
   const html = `<!doctype html>
-<html><body style="margin:0;background:#faf6ef;font-family:Arial,Helvetica,sans-serif;color:#1c2b21">
+<html><body style="margin:0;background:#122e20;font-family:Arial,Helvetica,sans-serif;color:#1c2b21">
 <div style="max-width:520px;margin:0 auto;padding:24px 16px">
-  <div style="background:#14532d;border-radius:16px 16px 0 0;padding:20px 24px">
-    <div style="color:#fff;font-size:22px;font-weight:800">JFT Stores</div>
-    <div style="color:#fbbf24;font-size:12px;font-weight:700;letter-spacing:1px;margin-top:4px">NEGOTIATE THE PRICE &bull; PAY PROTECTED</div>
+  <div style="background:#14532d url(https://jftstores.shop/hero.jpg) center/cover;border-radius:20px 20px 0 0;padding:28px 24px;text-align:center">
+    <img src="https://jftstores.shop/icon-512.png" width="64" height="64" alt="JFT Stores" style="border-radius:16px;background:#fff">
+    <div style="color:#fff;font-size:28px;font-weight:800;letter-spacing:1px;margin-top:10px;text-shadow:0 2px 10px rgba(0,0,0,.5)">JFT STORES</div>
+    <div style="color:#fbbf24;font-size:12px;font-weight:700;letter-spacing:1px;margin-top:4px">NEGOTIATE &bull; PAY PROTECTED &bull; 5% BACK</div>
   </div>
-  <div style="background:#fff;border-radius:0 0 16px 16px;padding:24px">
+  <div style="background:#fffcf6;border-radius:0 0 20px 20px;padding:28px">
     <h1 style="font-size:19px;margin:0 0 10px">${esc(n.subject)}</h1>
     <p style="font-size:15px;line-height:1.55;margin:0 0 20px;color:#374151">${esc(n.body)}</p>
     <a href="${link}" style="display:inline-block;background:#ea580c;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:15px">Open JFT Stores</a>
