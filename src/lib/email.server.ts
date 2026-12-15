@@ -14,6 +14,35 @@ export function renderNotificationEmail(n: {
   body: string;
   url: string | null;
 }) {
+  if (n.subject.startsWith("Welcome to JFT Stores")) {
+    const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;background:#122e20;font-family:Arial,Helvetica,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%">
+<tr><td align="center" background="https://jftstores.shop/hero.jpg" style="background:#14532d url('https://jftstores.shop/hero.jpg') center/cover;padding:44px 24px 52px">
+<img src="https://jftstores.shop/icon-512.png" width="96" height="96" alt="JFT Stores" style="border-radius:22px;background:#fff">
+<div style="color:#ffffff;font-size:40px;font-weight:800;letter-spacing:1px;margin-top:16px;text-shadow:0 2px 12px rgba(0,0,0,.45)">JFT STORES</div>
+<div style="color:#fbbf24;font-size:14px;font-weight:700;letter-spacing:2px;margin-top:8px">NEGOTIATE &bull; PAY PROTECTED &bull; 5% BACK</div>
+<div style="color:#e7f5ea;font-size:16px;margin-top:10px">Many stores, one cart — shop small, live warm.</div>
+</td></tr>
+<tr><td style="padding:0 28px"><table width="100%" cellpadding="0" cellspacing="0" style="background:#fffcf6;border-radius:28px;margin-top:-24px"><tr><td style="padding:40px 44px">
+<div style="color:#8a7f6a;font-size:17px">Welcome home,</div>
+<h1 style="color:#122e20;font-size:40px;margin:4px 0 10px">Store Owner.</h1>
+<div style="width:72px;height:6px;background:#ea580c;border-radius:3px;margin-bottom:22px"></div>
+<p style="color:#465046;font-size:17px;line-height:1.65;margin:0 0 22px">You did not just open a shop. You joined the first wave of a Nigerian marketplace built for independent sellers — where buyers negotiate the price, pay protected through JFT, and earn 5% back.</p>
+<div align="center" style="background:#14532d;color:#fff;font-weight:800;letter-spacing:1px;padding:18px;border-radius:16px;margin-bottom:28px">BUYER LAUNCH &bull; 20 DECEMBER 2026</div>
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr><td width="64" valign="top"><div style="width:52px;height:52px;border-radius:50%;background:#ea580c;color:#fff;font-weight:800;text-align:center;line-height:52px">01</div></td><td style="padding-bottom:20px"><b style="color:#122e20;font-size:19px">Make it yours</b><br><span style="color:#8a8a7a">Profile, cover photo and theme</span></td></tr>
+<tr><td width="64" valign="top"><div style="width:52px;height:52px;border-radius:50%;background:#ea580c;color:#fff;font-weight:800;text-align:center;line-height:52px">02</div></td><td style="padding-bottom:20px"><b style="color:#122e20;font-size:19px">Stock your shelves</b><br><span style="color:#8a8a7a">Clear photos, honest prices</span></td></tr>
+<tr><td width="64" valign="top"><div style="width:52px;height:52px;border-radius:50%;background:#ea580c;color:#fff;font-weight:800;text-align:center;line-height:52px">03</div></td><td style="padding-bottom:26px"><b style="color:#122e20;font-size:19px">Share your link</b><br><span style="color:#8a8a7a">Status, TikTok, Instagram, WhatsApp</span></td></tr>
+</table>
+<a href="https://jftstores.shop/dashboard" style="display:block;text-align:center;background:#ea580c;color:#fff;text-decoration:none;font-weight:800;letter-spacing:1px;padding:20px;border-radius:999px">OPEN MY SHOP DASHBOARD &rarr;</a>
+</td></tr></table></td></tr>
+<tr><td align="center" style="padding:26px;color:#9db8a6;font-size:14px">Delivery by you. Payment protected by JFT.<br><a href="mailto:support@jftstores.shop" style="color:#fbbf24;font-weight:700;text-decoration:none">support@jftstores.shop</a> &bull; <a href="https://jftstores.shop" style="color:#fbbf24;font-weight:700;text-decoration:none">jftstores.shop</a></td></tr>
+</table></td></tr></table></body></html>
+`;
+    return { html, text: n.body + "\n\nOpen your dashboard: https://jftstores.shop/dashboard" };
+  }
   const link = n.url ? (n.url.startsWith("http") ? n.url : `${SITE}${n.url}`) : SITE;
   const html = `<!doctype html>
 <html><body style="margin:0;background:#faf6ef;font-family:Arial,Helvetica,sans-serif;color:#1c2b21">
