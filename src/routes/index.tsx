@@ -195,6 +195,39 @@ function DealsCountdown() {
   );
 }
 
+/** Fair homepage shuffle seed: changes every 4 hours (Africa/Lagos). */
+function shuffleBucket() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "0";
+  return `${get("year")}-${get("month")}-${get("day")}-${Math.floor(Number(get("hour")) / 4)}`;
+}
+
+function seededShuffle<T>(items: T[], seedText: string): T[] {
+  let seed = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    seed ^= seedText.charCodeAt(i);
+    seed = Math.imul(seed, 16777619);
+  }
+  const rand = () => {
+    seed = Math.imul(seed ^ (seed >>> 15), 2246822519);
+    seed ^= seed >>> 13;
+    return (seed >>> 0) / 4294967296;
+  };
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 function HomePage() {
   const { hasStore } = useAuth();
   const [liked, setLiked] = useState<Set<string>>(new Set());
@@ -216,7 +249,7 @@ function HomePage() {
   });
 
   const { data: deals } = useQuery({
-    queryKey: ["products", "best-deals"],
+    queryKey: ["products", "best-deals", shuffleBucket()],
     queryFn: async () => {
       type Row = {
         id: string;
@@ -236,7 +269,7 @@ function HomePage() {
         .select("id, name, price, compare_at_price, images, seller_id")
         .eq("is_active", true)
         .order("created_at", { ascending: false })
-        .limit(40);
+        .limit(200);
       if (!withCompare.error && withCompare.data) {
         rows = withCompare.data as Row[];
       } else {
@@ -245,7 +278,7 @@ function HomePage() {
           .select("id, name, price, images, seller_id")
           .eq("is_active", true)
           .order("created_at", { ascending: false })
-          .limit(40);
+          .limit(200);
         if (plain.error) throw plain.error;
         rows = (plain.data ?? []) as Row[];
       }
@@ -254,10 +287,26 @@ function HomePage() {
         ? await supabase.from("sellers").select("id, business_name, slug, status, trial_ends_at, subscription_period_end").in("id", sellerIds)
         : { data: [] as { id: string; business_name: string; slug: string; status: string | null; trial_ends_at: string | null; subscription_period_end: string | null }[] };
       const byId = new Map((sellers ?? []).map((s) => [s.id, s]));
-      return rows
-        .filter((p) => isShopPublic(byId.get(p.seller_id)))
-        .slice(0, 8)
-        .map((p) => ({ ...p, seller: byId.get(p.seller_id) ?? null }));
+      const bucket = shuffleBucket();
+      const publicRows = rows.filter((p) => isShopPublic(byId.get(p.seller_id)));
+      const bySeller = new Map<string, Row[]>();
+      for (const p of publicRows) {
+        const list = bySeller.get(p.seller_id) ?? [];
+        list.push(p);
+        bySeller.set(p.seller_id, list);
+      }
+      const sellerQueues = seededShuffle([...bySeller.entries()], `${bucket}:sellers`).map(
+        ([sellerId, list]) => seededShuffle(list, `${bucket}:${sellerId}`),
+      );
+      const picked: Row[] = [];
+      while (picked.length < 8 && sellerQueues.some((q) => q.length)) {
+        for (const q of sellerQueues) {
+          const next = q.shift();
+          if (next) picked.push(next);
+          if (picked.length >= 8) break;
+        }
+      }
+      return picked.map((p) => ({ ...p, seller: byId.get(p.seller_id) ?? null }));
     },
   });
 
